@@ -8,9 +8,9 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 // A small fuzzer: the machine picks the inputs, and the reference judges each answer.
-// Two strategies from The Fuzzing Book (Zeller et al., fuzzingbook.org):
-//   random     any int
-//   mutation   an input from our example tests, changed a little
+// Two strategies from The Fuzzing Book (Zeller et al., https://www.fuzzingbook.org/):
+//   random     any int (chapter "Fuzzing: Breaking Things with Random Inputs")
+//   mutation   an input from our example tests, changed a little (chapter "Mutation-Based Fuzzing")
 public class Fuzzer {
 
     static final int TRIES = 1000;

@@ -1,0 +1,6 @@
+target/
+slides/build/
+slides/slides.md
+# caches that the author's shell writes into the working folder
+.cache_wsl/
+.pycache_wsl/

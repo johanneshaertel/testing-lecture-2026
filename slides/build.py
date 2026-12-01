@@ -5,7 +5,8 @@ Runs the tests (./mvnw test), resolves the macros in slides/slides.src.md, write
 renders slides/slides.pdf with Marp. Every macro must resolve, or the build stops. The macros:
 
   {{code:PATH#NAME}}          a method or field NAME of a Java file, with its comments and annotations,
-                              as a code block that links to these lines on GitHub
+                              as a code block that links to these lines on GitHub; PATH#FROM-TO spans
+                              from member FROM to the end of member TO (also in cover)
   {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS, linked to the class
   {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
                               differing characters of expected and actual values marked
@@ -113,9 +114,11 @@ def member(lines, name):
 
 
 def lines_of(target):
-    path, _, name = target.partition('#')
+    """PATH#NAME is one member, PATH#FROM-TO the lines from member FROM to the end of member TO."""
+    path, _, names = target.partition('#')
     lines = (ROOT / path).read_text().splitlines()
-    first, last = member(lines, name)
+    start, _, end = names.partition('-')
+    first, last = member(lines, start)[0], member(lines, end or start)[1]
     return path, first, last, textwrap.dedent('\n'.join(lines[first:last + 1])).splitlines()
 
 

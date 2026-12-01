@@ -58,6 +58,7 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 <!-- _class: lead -->
 
 ## 1 · Break my factorial
+### Find inputs that break the code
 
 Everybody knows factorial. Let us see whether you can break my implementation.
 
@@ -117,6 +118,7 @@ Their code stays hidden for now. **Give me inputs that break {{sut:Recursive}}.*
 <!-- _class: lead -->
 
 ## 2 · Systematic test design
+### Which inputs should we test?
 
 We cannot test every input. Test design decides which inputs we test.
 
@@ -171,7 +173,8 @@ All five tests pass. **Is {{sut:Table}} correct?**
 
 <!-- _class: lead -->
 
-## 3 · How much did we test?
+## 3 · Coverage
+### How much did we test?
 
 All five tests pass for {{sut:Table}}. Coverage measures how much of its code these tests ran.
 
@@ -181,7 +184,7 @@ All five tests pass for {{sut:Table}}. Coverage measures how much of its code th
 
 We run `Table.fact(5)` and mark every line that ran.
 
-{{cover:src/main/java/factorial/Table.java#fact table 5}}
+{{cover:src/main/java/factorial/Table.java#FACTORIALS-fact table 5}}
 
 <span class="fc">Green lines</span> ran completely. <span class="pc">Yellow lines</span> ran, but not all of their branches. <span class="nc">Red lines</span> never ran.
 
@@ -193,7 +196,7 @@ We run `Table.fact(5)` and mark every line that ran.
 
 We add `Table.fact(-1)`.
 
-{{cover:src/main/java/factorial/Table.java#fact table 5 -1}}
+{{cover:src/main/java/factorial/Table.java#FACTORIALS-fact table 5 -1}}
 
 The condition `n < 0 || n >= FACTORIALS.length` has four branches, because each of its two parts can be true or false.
 
@@ -203,11 +206,9 @@ The condition `n < 0 || n >= FACTORIALS.length` has four branches, because each 
 
 We add `Table.fact(21)`. Now every line and every branch ran.
 
-{{cover:src/main/java/factorial/Table.java#fact table 5 -1 21}}
+{{cover:src/main/java/factorial/Table.java#FACTORIALS-fact table 5 -1 21}}
 
 **Yet the table still contains a bug. Can you find it?**
-
-{{code:src/main/java/factorial/Table.java#FACTORIALS}}
 
 ---
 
@@ -223,11 +224,16 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 
 Coverage helps us find untested code. It does not prove that the tested code is correct.
 
+<!-- The bars: their length shows the size of the class (Table has 104 instructions, most of them for its array; Recursive has 11), their color the share that ran. Both are fully green. -->
+
+
+
 ---
 
 <!-- _class: lead -->
 
-## 4 · Let the machine pick the inputs
+## 4 · Generated inputs
+### Let the machine pick the inputs
 
 {{sut:Table}} passes all tests with full coverage and still has a bug. We need more inputs than we can write by hand.
 
@@ -308,6 +314,7 @@ Every strategy also needs an oracle that judges the results: an expected value, 
 <!-- _class: lead -->
 
 ## 5 · AI writes tests
+### Inputs, implementations and test cases from AI
 
 For factorial, the input is a single `int`. Real programs take files, requests or source code, and AI can generate such inputs on a large scale. The question is who judges the results.
 
@@ -354,9 +361,6 @@ Before LLMs, search-based tools already generated inputs and tests, for example 
 - Can we write a test case in natural language? Would it then be a requirement?
 - What is the difference between a program and its test?
 - Do we still need to read test cases?
-
-<!-- Bridge to the research talk at 11:00. -->
-
 ---
 
 ## References

@@ -43,3 +43,8 @@ or the Testing view.
 `slides/slides.pdf` is the deck. `slides/slides.src.md` is its source, with macros that pull in code,
 outputs, test results and coverage. `python3 slides/build.py` runs the tests and rebuilds the deck. It
 needs [Marp CLI](https://github.com/marp-team/marp-cli) and a Chrome or Chromium.
+
+## License
+
+The code is under the MIT License (`LICENSE`). The slides (`slides/slides.src.md`, `slides/slides.pdf`)
+are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -6,8 +6,10 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
 
   {{code:PATH#NAME}}          a method or field NAME of a Java file, with its comments and annotations,
                               as a code block that links to these lines on GitHub
-  {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS
-  {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order
+  {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS, linked to the class
+  {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
+                              differing characters of expected and actual values marked
+  {{file:PATH}}               a link to a file of this repository on GitHub
   {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Jam with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
   {{cite:KEY}}, {{refs}}      a citation and the numbered list of all cited keys, from slides/references.bib
@@ -50,9 +52,11 @@ def words(text):
 
 def java(arg):
     cls, *args = words(arg)
-    if not any((ROOT / f'src/{tree}/java/factorial/{cls}.java').exists() for tree in ('main', 'test')):
+    path = next((p for p in (f'src/main/java/factorial/{cls}.java', f'src/test/java/factorial/{cls}.java')
+                 if (ROOT / p).exists()), None)
+    if path is None:
         sys.exit(f'build: no class factorial.{cls} in this repository')
-    return sh('java', '-cp', CP, f'factorial.{cls}', *args).rstrip('\n')
+    return output(html.escape(sh('java', '-cp', CP, f'factorial.{cls}', *args).rstrip('\n')), path)
 
 
 def sut(name):
@@ -71,6 +75,23 @@ def github():
 
 
 GITHUB = github()
+
+
+def link(path, first=None, last=None):
+    """A link to a file of this repository on GitHub, or to lines first..last (0-based) of it."""
+    if not (ROOT / path).exists():
+        sys.exit(f'build: no file {path}')
+    where = path if first is None else f'{path}#L{first + 1}-L{last + 1}'
+    return f'<a href="{GITHUB}/blob/main/{where}">{where}</a>'
+
+
+def caption(*args):
+    return f'<div class="src">{link(*args)}</div>'
+
+
+def output(text_html, path):
+    """Output of a program as a block, with a link to the class that wrote it."""
+    return f'<pre class="out"><code>{text_html}</code></pre>\n{caption(path)}'
 
 
 def member(lines, name):
@@ -100,22 +121,39 @@ def lines_of(target):
 
 def code(target):
     path, first, last, body = lines_of(target)
-    where = f'{path}#L{first + 1}-L{last + 1}'
-    return '```java\n' + '\n'.join(body) + f'\n```\n<div class="src"><a href="{GITHUB}/blob/main/{where}">{where}</a></div>'
+    return '```java\n' + '\n'.join(body) + '\n```\n' + caption(path, first, last)
+
+
+def marked(a, b):
+    """a, with the characters marked where it differs from b, when a and b differ in only a few places."""
+    if len(a) != len(b) or sum(x != y for x, y in zip(a, b)) > len(a) // 4:
+        return html.escape(a)
+    return ''.join(html.escape(x) if x == y else f'<mark>{html.escape(x)}</mark>' for x, y in zip(a, b))
+
+
+def failure(message):
+    """A JUnit failure message, with the differing characters of expected and actual value marked."""
+    m = re.search(r'expected: <(.*?)> but was: <(.*?)>', message)
+    if not m:
+        return html.escape(message)
+    expected, actual = m.groups()
+    return html.escape(message[:m.start()]) + f'expected: &lt;{marked(expected, actual)}&gt; but was: ' \
+        f'&lt;{marked(actual, expected)}&gt;' + html.escape(message[m.end():])
 
 
 def test(cls):
+    path = f'src/test/java/factorial/{cls}.java'
     report = ET.parse(ROOT / f'target/surefire-reports/TEST-factorial.{cls}.xml')
     result = {}
     for case in report.iter('testcase'):
+        name = case.get('name')
         problem = next((p for p in (case.find('failure'), case.find('error')) if p is not None), None)
-        message = '' if problem is None else problem.get('message', problem.get('type'))
-        result[case.get('name')] = 'PASS  ' + case.get('name') if problem is None else \
-            'FAIL  ' + case.get('name') + ': ' + message.replace('java.lang.', '')
-    order = re.findall(r'void (\w+)\(', (ROOT / f'src/test/java/factorial/{cls}.java').read_text())
+        result[name] = f'PASS  {name}' if problem is None else \
+            f'FAIL  {name}: ' + failure(problem.get('message', problem.get('type')).replace('java.lang.', ''))
+    order = re.findall(r'void (\w+)\(', (ROOT / path).read_text())
     if sorted(order) != sorted(result):
         sys.exit(f'build: tests of {cls} in the source {order} differ from the report {sorted(result)}')
-    return '\n'.join(result[name] for name in order)
+    return output('\n'.join(result[name] for name in order), path)
 
 
 def cover(arg):
@@ -137,7 +175,8 @@ def cover(arg):
     lines_run = sum(d['ci'] > 0 for d in data.values())
     branches_run, branches = sum(d['cb'] for d in data.values()), sum(d['cb'] + d['mb'] for d in data.values())
     return '<pre class="cov">' + ''.join(rows) + '</pre>\n' + \
-        f'<div class="covsum">JaCoCo: {lines_run} of {len(data)} lines and {branches_run} of {branches} branches ran</div>'
+        f'<div class="covsum">JaCoCo: {lines_run} of {len(data)} lines and {branches_run} of {branches} branches ran</div>\n' + \
+        caption(path, first, last)
 
 
 def shot(arg):
@@ -229,7 +268,8 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'cite': cite, 'sut': sut}
+    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'cite': cite, 'sut': sut,
+              'file': link}
 
     def expand(m):
         if m.group(1) not in macros:

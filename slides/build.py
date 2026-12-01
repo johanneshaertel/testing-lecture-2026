@@ -11,6 +11,7 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
   {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Jam with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
   {{cite:KEY}}, {{refs}}      a citation and the numbered list of all cited keys, from slides/references.bib
+  {{sut:NAME}}                the name of an implementation under test (src/main/java/factorial/NAME.java), styled
 
 The slides run only the Java classes of this repository, with plain words and numbers as arguments, and no shell.
 """
@@ -52,6 +53,13 @@ def java(arg):
     if not any((ROOT / f'src/{tree}/java/factorial/{cls}.java').exists() for tree in ('main', 'test')):
         sys.exit(f'build: no class factorial.{cls} in this repository')
     return sh('java', '-cp', CP, f'factorial.{cls}', *args).rstrip('\n')
+
+
+def sut(name):
+    """The name of an implementation under test, always in the same style."""
+    if not (ROOT / f'src/main/java/factorial/{name}.java').exists():
+        sys.exit(f'build: no implementation factorial.{name}')
+    return f'<span class="sut {name.lower()}">{name}</span>'
 
 
 def github():
@@ -221,7 +229,7 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'cite': cite}
+    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'cite': cite, 'sut': sut}
 
     def expand(m):
         if m.group(1) not in macros:

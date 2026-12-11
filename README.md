@@ -18,7 +18,8 @@ it throws an `IllegalArgumentException`.
 | `src/test/java/factorial/DifferentialTest.java` | each implementation against the reference, in a `for` loop |
 | `src/test/java/factorial/Fuzzer.java` | a small fuzzer with a random and a mutation strategy |
 | `src/test/java/factorial/RecordsTheBugTest.java` | a test that asserts what the code returns, and so locks a bug in |
-| `src/test/java/factorial/Jam.java` | try inputs by hand |
+| `src/test/java/factorial/Jam.java` | live coding: print `fact` for inputs typed into the code |
+| `src/test/java/factorial/Answers.java` | print the answer of `fact` next to the reference for inputs given as arguments |
 
 Both implementations have bugs, on purpose. Some tests fail, on purpose.
 
@@ -29,8 +30,8 @@ You need Java 17 or newer. The Maven wrapper (`mvnw`) downloads Maven on its fir
 ```
 ./mvnw test                                                    # all tests, and the coverage report
                                                                # in target/site/jacoco/index.html
-java -cp target/classes:target/test-classes factorial.Jam 13 -1       # try inputs on Recursive
-java -cp target/classes:target/test-classes factorial.Jam table 17    # try inputs on Table
+java -cp target/classes:target/test-classes factorial.Answers 13 -1       # try inputs on Recursive
+java -cp target/classes:target/test-classes factorial.Answers table 17    # try inputs on Table
 java -cp target/classes:target/test-classes factorial.Fuzzer          # the fuzzer
 ```
 
@@ -47,4 +48,7 @@ needs [Marp CLI](https://github.com/marp-team/marp-cli) and a Chrome or Chromium
 ## License
 
 The code is under the MIT License (`LICENSE`). The slides (`slides/slides.src.md`, `slides/slides.pdf`)
-are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The calculator photo of the recap slides (`slides/calc_*.jpg`) keeps its
+own license: "Casio COLLEGE FX-100 Pocket Calculator" by psd
+([Flickr](https://www.flickr.com/photos/45581782@N00/40890499)),
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), display edited.

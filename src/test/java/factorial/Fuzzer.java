@@ -58,10 +58,10 @@ public class Fuzzer {
         for (int i = 0; i < TRIES; i++) {
             int n = pick.applyAsInt(random);
             inputs.add(n);
-            outcomes.add(Jam.run(fact, n));
+            outcomes.add(Answers.run(fact, n));
         }
         report(strategy, name, "property", inputs, i -> property(outcomes.get(i)));
-        report(strategy, name, "reference", inputs, i -> outcomes.get(i).equals(Jam.run(Reference::fact, inputs.get(i))));
+        report(strategy, name, "reference", inputs, i -> outcomes.get(i).equals(Answers.run(Reference::fact, inputs.get(i))));
     }
 
     static void report(String strategy, String name, String oracle, List<Integer> inputs, Predicate<Integer> ok) {

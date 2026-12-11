@@ -38,6 +38,8 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 .refs ol { margin-top: 0; }
 .small { font-size: 19px; }
 .todo { color: #b00; font-size: 18px; }
+.credit { font-size: 12px; color: #6a7f8c; width: 0; min-width: 100%; }
+.credit a { color: #6a7f8c; }
 </style>
 
 <!-- _paginate: false -->
@@ -52,6 +54,107 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://github.com/johanneshaertel/testing-lecture-2026)
 
 <!-- 0:00. Every code block and every output in this deck comes from the repository, built by slides/build.py. -->
+
+---
+<style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
+
+## Recap: Factorial
+
+<div class="cols">
+<div>
+
+`fact(n)` multiplies all whole numbers from 1 to n.
+
+- `fact(1) = 1`
+
+</div>
+<div>
+
+{{img:calc_1.jpg h:470}}
+
+<div class="credit">Photo: "Casio COLLEGE FX-100 Pocket Calculator" by psd, <a href="https://www.flickr.com/photos/45581782@N00/40890499">Flickr</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; display edited.</div>
+
+</div>
+</div>
+
+---
+<style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
+
+## Recap: Factorial
+
+<div class="cols">
+<div>
+
+`fact(n)` multiplies all whole numbers from 1 to n.
+
+- `fact(1) = 1`
+- `fact(2) = 1 × 2 = 2`
+
+</div>
+<div>
+
+{{img:calc_2.jpg h:470}}
+
+<div class="credit">Photo: "Casio COLLEGE FX-100 Pocket Calculator" by psd, <a href="https://www.flickr.com/photos/45581782@N00/40890499">Flickr</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; display edited.</div>
+
+</div>
+</div>
+
+---
+<style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
+
+## Recap: Factorial
+
+<div class="cols">
+<div>
+
+`fact(n)` multiplies all whole numbers from 1 to n.
+
+- `fact(1) = 1`
+- `fact(2) = 1 × 2 = 2`
+- `fact(3) = 1 × 2 × 3 = 6`
+
+</div>
+<div>
+
+{{img:calc_3.jpg h:470}}
+
+<div class="credit">Photo: "Casio COLLEGE FX-100 Pocket Calculator" by psd, <a href="https://www.flickr.com/photos/45581782@N00/40890499">Flickr</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; display edited.</div>
+
+</div>
+</div>
+
+---
+<style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
+
+## Recap: Factorial
+
+<div class="cols">
+<div>
+
+`fact(n)` multiplies all whole numbers from 1 to n.
+
+- `fact(1) = 1`
+- `fact(2) = 1 × 2 = 2`
+- `fact(3) = 1 × 2 × 3 = 6`
+- `fact(4) = 1 × 2 × 3 × 4 = 24`
+
+By definition, `fact(0) = 1`.
+
+</div>
+<div>
+
+{{img:calc_4.jpg h:470}}
+
+<div class="credit">Photo: "Casio COLLEGE FX-100 Pocket Calculator" by psd, <a href="https://www.flickr.com/photos/45581782@N00/40890499">Flickr</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; display edited.</div>
+
+</div>
+</div>
+
+<!-- Recap for those who did not meet factorial in school (JH, 2026-12-11). Photo: "Casio COLLEGE FX-100 Pocket
+     Calculator" by psd, https://www.flickr.com/photos/45581782@N00/40890499, CC BY 2.0, found via Openverse. JH removed
+     the digits of the display; the products are OCR-A, drawn with ImageMagick (convert label: at 60 pt, right edge
+     x=620, middle y=458 of the 774x1386 original), then scaled to 1040 pixels high as JPEG. -->
 
 ---
 
@@ -76,15 +179,15 @@ I wrote two implementations of this specification:
 
 Their code stays hidden for now. **Give me inputs that break {{sut:Recursive}}.**
 
-<div class="todo">[JH: live in VS Code. Run Jam (src/test/java/factorial/Jam.java) and type each input the room calls out.]</div>
+<div class="todo">[JH: live in VS Code. In Jam (src/test/java/factorial/Jam.java), print fact for each input the room calls out.]</div>
 
-<!-- 0:00 to 4:00. The room calls out inputs. Jam prints the answer, the reference and ok or WRONG. -->
+<!-- 0:00 to 4:00. The room calls out inputs, and JH types them into Jam. Answers prints the answer, the reference and ok or WRONG. -->
 
 ---
 
 ## Break my factorial: What your inputs found
 
-{{java:Jam 0 5 12 13 20 21 -1}}
+{{java:Answers 0 5 12 13 20 21 -1}}
 
 - **Overflow.** A Java `int` holds at most 2,147,483,647, but $13! = 6{,}227{,}020{,}800$ is larger. The result wraps around and can stay positive and plausible.
 - **Stack overflow.** Each call of `fact` waits on the call stack until the next call returns. For $n < 0$, the recursion never reaches 0, so the stack runs full.
@@ -188,7 +291,7 @@ We run `Table.fact(5)` and mark every line that ran.
 
 <span class="fc">Green lines</span> ran completely. <span class="pc">Yellow lines</span> ran, but not all of their branches. <span class="nc">Red lines</span> never ran.
 
-<!-- Coverage data: the JaCoCo agent on a run of Jam, rendered by slides/build.py. -->
+<!-- Coverage data: the JaCoCo agent on a run of Answers, rendered by slides/build.py. -->
 
 ---
 

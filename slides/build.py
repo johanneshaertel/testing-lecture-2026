@@ -11,8 +11,9 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
   {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
                               differing characters of expected and actual values marked
   {{file:PATH}}               a link to a file of this repository on GitHub
-  {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Jam with ARGS
+  {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Answers with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
+  {{img:FILE SIZE}}           a picture of slides/ (png or jpg), for example calc_1.jpg h:520, inlined like a screenshot
   {{cite:KEY}}, {{refs}}      a citation and the numbered list of all cited keys, from slides/references.bib
   {{sut:NAME}}                the name of an implementation under test (src/main/java/factorial/NAME.java), styled
 
@@ -160,12 +161,12 @@ def test(cls):
 
 
 def cover(arg):
-    """Run Jam under the JaCoCo agent, then color each line of the member: fc covered, pc partly, nc not."""
+    """Run Answers under the JaCoCo agent, then color each line of the member: fc covered, pc partly, nc not."""
     target, *inputs = arg.split()
     path, first, last, body = lines_of(target)
     exec_file, xml_file = BUILD / 'cover.exec', BUILD / 'cover.xml'
     exec_file.unlink(missing_ok=True)
-    sh('java', f'-javaagent:{AGENT}=destfile={exec_file}', '-cp', CP, 'factorial.Jam', *words(' '.join(inputs)))
+    sh('java', f'-javaagent:{AGENT}=destfile={exec_file}', '-cp', CP, 'factorial.Answers', *words(' '.join(inputs)))
     sh('java', '-jar', CLI, 'report', str(exec_file), '--classfiles', 'target/classes', '--sourcefiles', 'src/main/java',
        '--xml', str(xml_file), '--quiet')
     data = {int(line.get('nr')): {k: int(line.get(k)) for k in ('mi', 'ci', 'mb', 'cb')}
@@ -192,6 +193,15 @@ def shot(arg):
     sh(CHROME, '--headless', f'--screenshot={out}', f'--window-size={width},{height}', '--hide-scrollbars',
        '--force-device-scale-factor=2', (ROOT / path).as_uri())
     return f'![w:{shown}](data:image/png;base64,{base64.b64encode(out.read_bytes()).decode()})'
+
+
+
+def img(arg):
+    """A picture of slides/, inlined as a data URI like the screenshots."""
+    name, size = arg.split()
+    mime = {'.png': 'image/png', '.jpg': 'image/jpeg'}[Path(name).suffix]
+    data = base64.b64encode((ROOT / 'slides' / name).read_bytes()).decode()
+    return f'![{size}](data:{mime};base64,{data})'
 
 
 # Citations: dblp-style bibtex, parsed flat.
@@ -271,8 +281,8 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'cite': cite, 'sut': sut,
-              'file': link}
+    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'cite': cite,
+              'sut': sut, 'file': link}
 
     def expand(m):
         if m.group(1) not in macros:

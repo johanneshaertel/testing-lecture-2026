@@ -62,7 +62,7 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 ## 0 · Recap
 ### What is factorial?
 
-A short recap, so that everyone starts from the same place.
+<!-- Say: A short recap, so that everyone starts from the same place. -->
 
 ---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
@@ -172,7 +172,7 @@ By definition, `fact(0) = 1`.
 ## 1 · Implement from a specification
 ### What should the code do?
 
-We start from a specification and two implementations of it.
+<!-- Say: We start from a specification and two implementations of it. -->
 
 ---
 
@@ -195,7 +195,7 @@ Their code stays hidden for now.
 ## 2 · Break by hand
 ### Find inputs that break the code
 
-Everybody knows factorial. Let us see whether you can break my implementation.
+<!-- Say: Everybody knows factorial. Let us see whether you can break my implementation. -->
 
 ---
 
@@ -234,7 +234,7 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 ## 3 · Automation of tests
 ### How do we rerun tests after every change?
 
-A test written as code runs again after every change.
+<!-- Say: A test written as code runs again after every change. -->
 
 ---
 
@@ -274,7 +274,7 @@ A test written as code runs again after every change.
 ## 4 · Systematic test design
 ### Which inputs should we test?
 
-We cannot test every input. Test design decides which inputs we test.
+<!-- Say: We cannot test every input. Test design decides which inputs we test. -->
 
 ---
 
@@ -330,7 +330,7 @@ All five tests pass. **Is {{sut:Table}} correct?**
 ## 5 · Coverage
 ### How much did we test?
 
-All five tests pass for {{sut:Table}}. Coverage measures how much of its code these tests ran.
+<!-- Say: All five tests pass for {{sut:Table}}. Coverage measures how much of its code these tests ran. -->
 
 ---
 
@@ -389,7 +389,7 @@ Coverage helps us find untested code. It does not prove that the tested code is 
 ## 6 · Generated inputs
 ### Let the machine pick the inputs
 
-{{sut:Table}} passes all tests with full coverage and still has a bug. We need more inputs than we can write by hand.
+<!-- Say: {{sut:Table}} passes all tests with full coverage and still has a bug. We need more inputs than we can write by hand. -->
 
 ---
 
@@ -470,7 +470,7 @@ Every strategy also needs an oracle that judges the results: an expected value, 
 ## 7 · AI writes tests
 ### Inputs, implementations and test cases from AI
 
-For factorial, the input is a single `int`. Real programs take files, requests or source code, and AI can generate such inputs on a large scale. The question is who judges the results.
+<!-- Say: For factorial, the input is a single `int`. Real programs take files, requests or source code, and AI can generate such inputs on a large scale. The question is who judges the results. -->
 
 ---
 

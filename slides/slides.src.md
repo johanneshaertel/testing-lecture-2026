@@ -533,37 +533,20 @@ A file, a request or a program is such a sequence.
 
 <div class="part">8 · AI as the oracle</div>
 
-## What makes an oracle easier than the code?
+## Why does an oracle or test work?
 
-| The oracle | Example | Why it is easier |
+| The oracle or test | Example | Why it works |
 |---|---|---|
-| checks instead of computing | a division, checked by a multiplication | multiplying is easier than dividing |
-| checks one property | no `NullPointerException` | it ignores the rest of the result |
-| covers one input | `assertEquals(120, Recursive.fact(5))` | one known value, no general rule |
-| may be slow | our `BigInteger` reference | it needs no optimization |
-| computes in another way | a second implementation | a difference shows a mistake in one of them |
+| covers one input | `assertEquals(120, Recursive.fact(5))` | easier: a single case, no general rule |
+| checks instead of computing | a division, checked by a multiplication | easier: multiplying is easier than dividing |
+| checks one property | no `NullPointerException` | easier: it ignores the rest of the result |
+| may be slow | our `BigInteger` reference | easier: it needs no optimization |
+| computes in another way | a second implementation | it breaks the mode: two programs written independently are unlikely to agree on a wrong result |
 
 **Which of these properties can an AI oracle have?**
 
 <!-- Draft (2026-12-13), JH: "implementation and test/oracles often have an asymtery in complextity"; the division
      checked by a multiplication is his example from learning to divide by hand. -->
-
----
-
-<div class="part">8 · AI as the oracle</div>
-
-## Who judges the result?
-
-| AI writes | Expected result from | Strength |
-|---|---|---|
-| test cases, from the code | the code itself | weakest: it records the bug, `fact(13) == 1932053504` |
-| test cases, from the specification | the AI's reading of it | A person must check each expected value. |
-| a second implementation | differential testing | It may share our mistakes, such as `int`. |
-| inputs only | a property or a reference | strongest: our oracle judges every input |
-
-The first row as a JUnit test: {{file:src/test/java/factorial/RecordsTheBugTest.java}}
-
-<div class="todo">[JH: a live run with a coding agent? Open.]</div>
 
 ---
 

@@ -481,6 +481,23 @@ Differential testing runs two programs for the same specification on the same in
 
 ---
 
+<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 8px; } section pre code { font-size: 17px !important; }</style>
+
+<div class="part">6 · Generated inputs</div>
+
+## Two implementations, no reference
+
+The comparison flags exactly the inputs where something is wrong, but it cannot tell which side is wrong.
+
+{{code:src/test/java/factorial/DifferentialTest.java#tableAgreesWithRecursive}}
+
+{{io:Table expected=Recursive; ; 12 | they agree from 0 up to here; 13 | Recursive overflows from here on; ...; 17 | both are wrong, each in its own way; ...; 20}}
+
+<!-- 2026-12-13 (JH's idea): Table against Recursive, without the reference. It supports the row "computes in another
+     way" of the oracle table in section 8. -->
+
+---
+
 <!-- _class: lead divider -->
 
 ## 7 · Advanced inputs

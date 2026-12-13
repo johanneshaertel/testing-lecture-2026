@@ -143,8 +143,9 @@ EXPECTED = {'spec': 'Expected<br>(see specification)', 'reference': 'Expected<br
 def io(arg):
     """One table for inputs: Input, Output of the implementation, Expected, extra columns, Description.
 
-    ARG is 'IMPL [expected=spec|reference|unknown] [junit=CLASS]; EXTRA | ...; N | extra | ... | description; ...'.
+    ARG is 'IMPL [expected=spec|reference|unknown|IMPL2] [junit=CLASS]; EXTRA | ...; N | extra | ... | description; ...'.
     Answers computes the outputs and the reference. A wrong output is marked, unless the expected value is unknown.
+    With expected=IMPL2 the other implementation gives the expected value, and an output is marked where they differ.
     A row '...' stands for the inputs left out. With junit=CLASS the first extra column names the test of each row,
     and the marked rows must be exactly the tests that failed in the surefire report."""
     head, extras, *rows = [part.strip() for part in arg.split(';')]
@@ -155,8 +156,11 @@ def io(arg):
     rows = [[x.strip() for x in row.split('|')] for row in rows]
     inputs = [row[0] for row in rows if row[0] != '...']
     lines = iter(sh('java', '-cp', CP, 'factorial.Answers', impl.lower(), *inputs).splitlines())
+    other = None if expected in EXPECTED else expected
+    if other:
+        other_lines = iter(sh('java', '-cp', CP, 'factorial.Answers', other.lower(), *inputs).splitlines())
     described = any(len(row) > 1 + len(extras) for row in rows)
-    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED[expected]] + extras + ['Description'] * described) + ' |']
+    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED.get(expected, f'Expected<br>({other})')] + extras + ['Description'] * described) + ' |']
     out.append('|' + '---|' * (3 + len(extras) + described))
     wrong_tests = set()
     for row in rows:
@@ -167,10 +171,17 @@ def io(arg):
         m = re.fullmatch(rf'{impl}\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
         if not m or m.group(1) != row[0]:
             sys.exit(f'build: unexpected line from Answers: {line!r}')
-        wrong = m.group(4) == 'WRONG'
+        wrong, want = m.group(4) == 'WRONG', m.group(3)
+        if other:
+            line = next(other_lines)
+            o = re.fullmatch(rf'{other}\.fact\((-?\d+)\) = (\S+)\s+reference: \S+\s+(ok|WRONG)', line.strip())
+            if not o or o.group(1) != row[0]:
+                sys.exit(f'build: unexpected line from Answers: {line!r}')
+            wrong, want = m.group(2) != o.group(2), o.group(2)
         got = f'<code>{m.group(2)}</code>'
         cells = [row[0], f'<mark>{got}</mark>' if wrong and expected != 'unknown' else got,
-                 '?' if expected == 'unknown' else f'<code>{m.group(3)}</code>']
+                 '?' if expected == 'unknown' else
+                 f'<mark><code>{want}</code></mark>' if wrong and other else f'<code>{want}</code>']
         cells += [f'<code>{x}</code>' if i == 0 and 'junit' in opts else x for i, x in enumerate(row[1:1 + len(extras)])]
         cells += [row[1 + len(extras)] if len(row) > 1 + len(extras) else ''] * described
         out.append('| ' + ' | '.join(cells) + ' |')

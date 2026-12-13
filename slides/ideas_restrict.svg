@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 420" width="500" height="420">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0"/></marker></defs>
+<circle cx="100" cy="210" r="58" fill="#fff8e1" stroke="#455a64" stroke-width="3"/>
+<text x="100.0" y="219.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="26" fill="#455a64" text-anchor="middle" >ready</text>
+<circle cx="340" cy="85" r="58" fill="#fff8e1" stroke="#455a64" stroke-width="3"/>
+<text x="340.0" y="94.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="26" fill="#455a64" text-anchor="middle" >paid</text>
+<circle cx="340" cy="335" r="58" fill="#fff8e1" stroke="#455a64" stroke-width="3"/>
+<text x="340.0" y="344.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="26" fill="#455a64" text-anchor="middle" >chosen</text>
+<path d="M 140,168 Q 190,80 282,82" fill="none" stroke="#2b6cb0" stroke-width="3" marker-end="url(#a)"/>
+<text x="175.0" y="100.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="24" fill="#2b6cb0" text-anchor="middle" >coin</text>
+<path d="M 290,118 Q 215,175 158,205" fill="none" stroke="#2b6cb0" stroke-width="3" marker-end="url(#a)"/>
+<text x="262.0" y="200.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="24" fill="#2b6cb0" text-anchor="middle" >refund</text>
+<path d="M 370,142 Q 420,210 370,278" fill="none" stroke="#2b6cb0" stroke-width="3" marker-end="url(#a)"/>
+<text x="440.0" y="215.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="24" fill="#2b6cb0" text-anchor="middle" >choose</text>
+<path d="M 283,345 Q 170,350 125,265" fill="none" stroke="#2b6cb0" stroke-width="3" marker-end="url(#a)"/>
+<text x="185.0" y="375.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="24" fill="#2b6cb0" text-anchor="middle" >take drink</text>
+</svg>

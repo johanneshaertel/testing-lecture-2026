@@ -13,7 +13,7 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
   {{file:PATH}}               a link to a file of this repository on GitHub
   {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Answers with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
-  {{img:FILE SIZE}}           a picture of slides/ (png or jpg), for example calc_1.jpg h:520, inlined like a screenshot
+  {{img:FILE SIZE}}           a picture of slides/ (png, jpg or svg), for example calc_1.jpg h:520, inlined like a screenshot
   {{cite:KEY}}, {{refs}}      a citation and the numbered list of all cited keys, from slides/references.bib
   {{sut:NAME}}                the name of an implementation under test (src/main/java/factorial/NAME.java), styled
 
@@ -237,8 +237,11 @@ def shot(arg):
 def img(arg):
     """A picture of slides/, inlined as a data URI like the screenshots."""
     name, size = arg.split()
-    mime = {'.png': 'image/png', '.jpg': 'image/jpeg'}[Path(name).suffix]
+    mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml'}[Path(name).suffix]
     data = base64.b64encode((ROOT / 'slides' / name).read_bytes()).decode()
+    if mime == 'image/svg+xml':  # Markdown refuses data URIs of SVG, so an HTML tag carries it
+        side, px = size.split(':')
+        return f'<img src="data:{mime};base64,{data}" style="{dict(w="width", h="height")[side]}: {px}px">'
     return f'![{size}](data:{mime};base64,{data})'
 
 

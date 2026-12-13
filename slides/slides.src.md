@@ -39,6 +39,7 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 .refs ol { margin-top: 0; }
 .small { font-size: 19px; }
 .todo { color: #b00; font-size: 18px; }
+.subtitle { color: #666; font-style: italic; font-size: 20px; margin-top: -6px; margin-bottom: 14px; }
 .big { font-size: 34px; font-weight: bold; color: #d84315; margin-top: 24px; }
 .part { color: #d84315; font-weight: bold; font-size: 18px; margin-bottom: -10px; }
 section.divider h2 { color: #d84315; }
@@ -542,20 +543,123 @@ A file, a request or a program is such a sequence.
 
 ---
 
+<style scoped>.ideas { display: grid; grid-template-columns: 1fr 440px; gap: 26px; align-items: start; } .ideas table { font-size: 21px; } .ideas tr.later { visibility: hidden; } .ideas tr.now td { background: #ffe0b2; }</style>
+
 <div class="part">7 · Advanced inputs</div>
 
 ## Ideas to pick inputs
 
-- **Random** inputs from the whole input space.
-- **Mutation** of inputs we already have, as in fuzzing.
-- **Search** guided by a measure such as coverage, as in EvoSuite {{cite:conf/sigsoft/FraserA11}}.
-- **Grammars** that describe valid inputs {{cite:fuzzingbook2024}}.
-- **Large language models** that generate inputs from the specification or the code.
+<div class="subtitle">We assume that we have an oracle.</div>
 
-<div class="big">All of these assume that we have an oracle.</div>
+<div class="ideas">
+<div>
 
-<!-- Draft (2026-12-13): the ideas stay abstract; JH decides which to show in detail. Random and mutated inputs on
-     factorial are in the material at the end. -->
+<table>
+<tr><th>Kind</th><th>Strategies</th><th>What they use</th></tr>
+<tr class="now"><td><b>blind</b></td><td>enumeration, random</td><td>nothing about the program</td></tr>
+<tr class="later"><td><b>restricting</b></td><td>grammars {{cite:fuzzingbook2024}}, LLMs</td><td>a model of valid inputs: a grammar, or a prompt</td></tr>
+<tr class="later"><td><b>optimizing</b></td><td>mutation with selection, search {{cite:conf/sigsoft/FraserA11}}, gradients</td><td>feedback from runs, such as coverage or the distance to a violated property</td></tr>
+</table>
+
+<div class="small"></div>
+
+</div>
+<div>
+
+{{img:ideas_blind.svg w:440}}
+
+</div>
+</div>
+
+---
+
+<style scoped>.ideas { display: grid; grid-template-columns: 1fr 440px; gap: 26px; align-items: start; } .ideas table { font-size: 21px; } .ideas tr.later { visibility: hidden; } .ideas tr.now td { background: #ffe0b2; }</style>
+
+<div class="part">7 · Advanced inputs</div>
+
+## Ideas to pick inputs
+
+<div class="subtitle">We assume that we have an oracle.</div>
+
+<div class="ideas">
+<div>
+
+<table>
+<tr><th>Kind</th><th>Strategies</th><th>What they use</th></tr>
+<tr class=""><td><b>blind</b></td><td>enumeration, random</td><td>nothing about the program</td></tr>
+<tr class="now"><td><b>restricting</b></td><td>grammars {{cite:fuzzingbook2024}}, LLMs</td><td>a model of valid inputs: a grammar, or a prompt</td></tr>
+<tr class="later"><td><b>optimizing</b></td><td>mutation with selection, search {{cite:conf/sigsoft/FraserA11}}, gradients</td><td>feedback from runs, such as coverage or the distance to a violated property</td></tr>
+</table>
+
+<div class="small">An LLM is steered by its prompt. In an agent loop, it also runs the program and tries again, and then it optimizes too.</div>
+
+</div>
+<div>
+
+{{img:ideas_restrict.svg w:440}}
+
+</div>
+</div>
+
+---
+
+<style scoped>.ideas { display: grid; grid-template-columns: 1fr 440px; gap: 26px; align-items: start; } .ideas table { font-size: 21px; } .ideas tr.later { visibility: hidden; } .ideas tr.now td { background: #ffe0b2; }</style>
+
+<div class="part">7 · Advanced inputs</div>
+
+## Ideas to pick inputs
+
+<div class="subtitle">We assume that we have an oracle.</div>
+
+<div class="ideas">
+<div>
+
+<table>
+<tr><th>Kind</th><th>Strategies</th><th>What they use</th></tr>
+<tr class=""><td><b>blind</b></td><td>enumeration, random</td><td>nothing about the program</td></tr>
+<tr class=""><td><b>restricting</b></td><td>grammars {{cite:fuzzingbook2024}}, LLMs</td><td>a model of valid inputs: a grammar, or a prompt</td></tr>
+<tr class="now"><td><b>optimizing</b></td><td>mutation with selection, search {{cite:conf/sigsoft/FraserA11}}, gradients</td><td>feedback from runs, such as coverage or the distance to a violated property</td></tr>
+</table>
+
+<div class="small">Mutation and crossover optimize only together with selection, for example by keeping the inputs that raise coverage.</div>
+
+</div>
+<div>
+
+{{img:ideas_mutate.svg w:440}}
+
+</div>
+</div>
+
+---
+
+<style scoped>.ideas { display: grid; grid-template-columns: 1fr 440px; gap: 26px; align-items: start; } .ideas table { font-size: 21px; } .ideas tr.later { visibility: hidden; } .ideas tr.now td { background: #ffe0b2; }</style>
+
+<div class="part">7 · Advanced inputs</div>
+
+## Ideas to pick inputs
+
+<div class="subtitle">We assume that we have an oracle.</div>
+
+<div class="ideas">
+<div>
+
+<table>
+<tr><th>Kind</th><th>Strategies</th><th>What they use</th></tr>
+<tr class=""><td><b>blind</b></td><td>enumeration, random</td><td>nothing about the program</td></tr>
+<tr class=""><td><b>restricting</b></td><td>grammars {{cite:fuzzingbook2024}}, LLMs</td><td>a model of valid inputs: a grammar, or a prompt</td></tr>
+<tr class="now"><td><b>optimizing</b></td><td>mutation with selection, search {{cite:conf/sigsoft/FraserA11}}, gradients</td><td>feedback from runs, such as coverage or the distance to a violated property</td></tr>
+</table>
+
+<div class="small">Gradients need a smooth measure, as in neural networks.</div>
+
+</div>
+<div>
+
+{{img:ideas_gradient.svg w:440}}
+
+</div>
+</div>
 
 ---
 

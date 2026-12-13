@@ -4,7 +4,7 @@
 Runs the tests (./mvnw test), resolves the macros in slides/slides.src.md, writes slides/slides.md and
 renders slides/slides.pdf with Marp. Every macro must resolve, or the build stops. The macros:
 
-  {{code:PATH#NAME}}          a method or field NAME of a Java file, with its comments and annotations,
+  {{code:PATH#NAME}}          a method, field or class NAME of a Java file, with its comments and annotations,
                               as a code block that links to these lines on GitHub; PATH#FROM-TO spans
                               from member FROM to the end of member TO (also in cover)
   {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS, linked to the class
@@ -70,7 +70,7 @@ def answers(arg):
     lines = sh('java', '-cp', CP, 'factorial.Answers', *[n for n, _ in rows]).splitlines()
     if len(lines) != len(rows):
         sys.exit(f'build: Answers printed {len(lines)} lines for {len(rows)} inputs')
-    out = ['| Input | Output | Expected | Description |', '|---|---|---|---|']
+    out = ['| Input | Output | Expected<br>(see specification) | Description |', '|---|---|---|---|']
     for (n, text), line in zip(rows, lines):
         m = re.fullmatch(r'Recursive\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
         if not m or m.group(1) != n:
@@ -117,7 +117,7 @@ def output(text_html, path):
 
 def member(lines, name):
     """First and last index of the declaration of NAME, with the comments and annotations right above it."""
-    declaration = re.compile(rf'^\s*(?:[\w<>\[\],.]+\s+)+{re.escape(name)}\s*[(=]')
+    declaration = re.compile(rf'^\s*(?:[\w<>\[\],.]+\s+)+{re.escape(name)}\s*[({{=]')
     first = next((i for i, line in enumerate(lines) if declaration.match(line)), None)
     if first is None:
         sys.exit(f'build: no declaration of {name!r}')

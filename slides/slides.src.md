@@ -240,12 +240,20 @@ A test written as code runs again after every change.
 
 ## Automation of tests: From manual tests to test artifacts
 
-{{code:src/test/java/factorial/RecursiveTest.java#five}}
+{{code:src/test/java/factorial/FirstTest.java#FirstTest}}
+
+- `@Test` marks a method to be run as a test. An assert checks the expected result against the actual one.
+- The most basic test computes a boolean and asserts that it is true. `assertEquals` checks the same, and on a failure it reports both values.
+
+---
+
+## Automation of tests: Asserts are helpers
 
 {{code:src/test/java/factorial/RecursiveTest.java#minusOne}}
 
-- A test is code that calls a function on an input and checks the result against the expected result.
+- `@Test` and the asserts come from JUnit, a popular framework for Java. JUnit is one way to automate tests, and there are others.
 - `assertThrows` takes the call as a lambda, `() -> ...`, so that JUnit can run the call and catch its exception.
+- The asserts are a catalog of helpers for testing. They are not mandatory, since a boolean and `assertTrue` can check anything.
 
 ---
 
@@ -254,7 +262,10 @@ A test written as code runs again after every change.
 {{img:tests_vscode.png w:640}}
 
 - The tests run again after every change, with `./mvnw test` or in the Testing view of VS Code. JUnit collects the tests and reports which pass and which fail.
-- A test runner is a program. It finds the test methods, calls each one, catches the failures, and writes a report. Writing your own takes a few lines.
+- A test runner is a program. It finds the test methods, calls each one, catches the failures, and writes a report. JUnit has one, but writing your own takes a few lines.
+
+<!-- 2026-12-13 (JH): start with a boolean check, then assertEquals, then assertThrows; @Test and the asserts come from
+     JUnit, one way among others; asserts are helpers, not mandatory. -->
 
 ---
 

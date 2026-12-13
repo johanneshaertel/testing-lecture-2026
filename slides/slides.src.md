@@ -56,6 +56,15 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 <!-- 0:00. Every code block and every output in this deck comes from the repository, built by slides/build.py. -->
 
 ---
+
+<!-- _class: lead -->
+
+## 0 · Recap
+### What is factorial?
+
+A short recap, so that everyone starts from the same place.
+
+---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
 
 ## Recap: Factorial
@@ -160,14 +169,14 @@ By definition, `fact(0) = 1`.
 
 <!-- _class: lead -->
 
-## 0 · Implement factorial
+## 1 · Implement from a specification
 ### What should the code do?
 
 We start from a specification and two implementations of it.
 
 ---
 
-## Implement factorial: One specification, two implementations
+## Implement from a specification: Two implementations
 
 **Specification.** `fact(n)` returns $n! = 1 \cdot 2 \cdot \ldots \cdot n$ for $0 \le n \le 20$, with $0! = 1$.
 For every other $n$, it throws an `IllegalArgumentException`.
@@ -183,14 +192,14 @@ Their code stays hidden for now.
 
 <!-- _class: lead -->
 
-## 1 · Break my factorial
+## 2 · Break by hand
 ### Find inputs that break the code
 
 Everybody knows factorial. Let us see whether you can break my implementation.
 
 ---
 
-## Break my factorial: Give me inputs
+## Break by hand: Give me inputs
 
 **Give me inputs that break {{sut:Recursive}}.**
 
@@ -201,7 +210,7 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 ---
 <style scoped>table { font-size: 21px; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table mark code { color: #000; }</style>
 
-## Break my factorial: What your inputs should have found
+## Break by hand: What your inputs should have found
 
 {{answers:0 = 0! is 1 by definition; 5 = a value from the middle; 12 = the largest n! that fits into an int; 13 = 13! is larger than the largest int, 2,147,483,647, so the result wraps around; 20 = the upper boundary, wrapped around to a negative number; 21 = above the range, it should throw an exception; -1 = below the range, the recursion never reaches 0 and the call stack runs full}}
 
@@ -209,7 +218,7 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 
 ---
 
-## Break my factorial: The code of {{sut:Recursive}}
+## Break by hand: The code of {{sut:Recursive}}
 
 {{code:src/main/java/factorial/Recursive.java#fact}}
 
@@ -219,7 +228,16 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 
 ---
 
-## Break my factorial: From manual tests to test artifacts
+<!-- _class: lead -->
+
+## 3 · Automation of tests
+### How do we rerun tests after every change?
+
+A test written as code runs again after every change.
+
+---
+
+## Automation of tests: From manual tests to test artifacts
 
 {{code:src/test/java/factorial/RecursiveTest.java#five}}
 
@@ -227,13 +245,21 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 
 - A test is code that calls a function on an input and checks the result against the expected result.
 - `assertThrows` takes the call as a lambda, `() -> ...`, so that JUnit can run the call and catch its exception.
+
+---
+
+## Automation of tests: Running tests is code
+
+{{img:tests_vscode.png w:640}}
+
 - The tests run again after every change, with `./mvnw test` or in the Testing view of VS Code. JUnit collects the tests and reports which pass and which fail.
+- A test runner is a program. It finds the test methods, calls each one, catches the failures, and writes a report. Writing your own takes a few lines.
 
 ---
 
 <!-- _class: lead -->
 
-## 2 · Systematic test design
+## 4 · Systematic test design
 ### Which inputs should we test?
 
 We cannot test every input. Test design decides which inputs we test.
@@ -289,7 +315,7 @@ All five tests pass. **Is {{sut:Table}} correct?**
 
 <!-- _class: lead -->
 
-## 3 · Coverage
+## 5 · Coverage
 ### How much did we test?
 
 All five tests pass for {{sut:Table}}. Coverage measures how much of its code these tests ran.
@@ -348,7 +374,7 @@ Coverage helps us find untested code. It does not prove that the tested code is 
 
 <!-- _class: lead -->
 
-## 4 · Generated inputs
+## 6 · Generated inputs
 ### Let the machine pick the inputs
 
 {{sut:Table}} passes all tests with full coverage and still has a bug. We need more inputs than we can write by hand.
@@ -429,7 +455,7 @@ Every strategy also needs an oracle that judges the results: an expected value, 
 
 <!-- _class: lead -->
 
-## 5 · AI writes tests
+## 7 · AI writes tests
 ### Inputs, implementations and test cases from AI
 
 For factorial, the input is a single `int`. Real programs take files, requests or source code, and AI can generate such inputs on a large scale. The question is who judges the results.

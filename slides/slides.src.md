@@ -260,42 +260,43 @@ Their code stays hidden for now.
 
 ---
 
+<div class="part">3 · Automation of tests</div>
+
+## A test runner by hand
+
+{{code:src/test/java/factorial/ByHand.java#main}}
+
+{{java:ByHand}}
+
+- A test runner is a program. It runs the checks and reports whether they pass.
+- Here each check is a boolean, and the program reports success only if all checks hold. Writing your own takes a few lines.
+
+---
+
 <style scoped>section pre code { font-size: 17px !important; }</style>
 
 <div class="part">3 · Automation of tests</div>
 
-## From manual tests to test artifacts
+## JUnit, a typical test framework
 
 {{code:src/test/java/factorial/FirstTest.java#FirstTest}}
 
-- `@Test` marks a method to be run as a test. An assert checks the expected result against the actual one.
-- The most basic test computes a boolean and asserts that it is true. `assertEquals` checks the same, and on a failure it reports both values.
+- `@Test` marks a method to be run as a test. JUnit, a popular framework for Java, finds and runs these methods.
+- The asserts are a catalog of helpers. `assertTrue` checks a boolean, `assertEquals` also reports both values on a failure, and `assertThrows` checks that a call throws.
 
 ---
 
 <div class="part">3 · Automation of tests</div>
 
-## Asserts are helpers
-
-{{code:src/test/java/factorial/RecursiveTest.java#minusOne}}
-
-- `@Test` and the asserts come from JUnit, a popular framework for Java. JUnit is one way to automate tests, and there are others.
-- `assertThrows` takes the call as a lambda, `() -> ...`, so that JUnit can run the call and catch its exception.
-- The asserts are a catalog of helpers for testing. They are not mandatory, since a boolean and `assertTrue` can check anything.
-
----
-
-<div class="part">3 · Automation of tests</div>
-
-## IDE support and test runners
+## Test runners in the IDE
 
 {{img:tests_vscode.png w:640}}
 
-- The tests run again after every change, with `./mvnw test` or in the Testing view of VS Code. JUnit collects the tests and reports which pass and which fail.
-- A test runner is a program. It finds the test methods, calls each one, catches the failures, and writes a report. JUnit has one, but writing your own takes a few lines.
+- Typical test runners such as JUnit are integrated into IDEs. VS Code marks each test as passed or failed, next to its code.
+- The tests run again after every change, in the Testing view of VS Code or with `./mvnw test`.
 
-<!-- 2026-12-13 (JH): start with a boolean check, then assertEquals, then assertThrows; @Test and the asserts come from
-     JUnit, one way among others; asserts are helpers, not mandatory. -->
+<!-- 2026-12-13 (JH): the progression is a hand-made runner, a typical framework, and the IDE integration. Dropped:
+     the slide "Asserts are helpers" with the code of minusOne and the lambda explanation of assertThrows. -->
 
 ---
 

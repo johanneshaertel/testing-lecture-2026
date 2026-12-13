@@ -13,6 +13,9 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
   {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
                               differing characters of expected and actual values marked
   {{file:PATH}}               a link to a file of this repository on GitHub
+  {{catalog:CLASS; P | E | TEST | ROLE; ...}}  the tests of a test class as a table by partition: partition P
+                              (empty to continue the one above), its expected result E, the test and its ROLE,
+                              and the JUnit result, shortened
   {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Answers with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
   {{img:FILE SIZE}}           a picture of slides/ (png or jpg), for example calc_1.jpg h:520, inlined like a screenshot
@@ -179,6 +182,35 @@ def test(cls):
     return output('\n'.join(result[name] for name in order), path)
 
 
+
+def brief(message):
+    """A JUnit failure message in a few words, for a table cell."""
+    for pattern, form in [(r'Unexpected exception type thrown, expected: <(.*?)> but was: <(.*?)>', '{1} instead of {0}'),
+                          (r'expected: <(.*?)> but was: <(.*?)>', '{1} instead of {0}'),
+                          (r'Expected (.*?) to be thrown, but nothing was thrown\.', 'nothing thrown')]:
+        m = re.fullmatch(pattern, message)
+        if m:
+            return form.format(*[f'<code>{html.escape(g)}</code>' for g in m.groups()])
+    sys.exit(f'build: no short form for the JUnit message {message!r}')
+
+
+def catalog(arg):
+    """The tests of a class by partition, with their JUnit results from the surefire report."""
+    cls, *rows = [part.strip() for part in arg.split(';')]
+    rows = [[x.strip() for x in row.split('|')] for row in rows]
+    report = ET.parse(ROOT / f'target/surefire-reports/TEST-factorial.{cls}.xml')
+    result = {}
+    for case in report.iter('testcase'):
+        problem = next((p for p in (case.find('failure'), case.find('error')) if p is not None), None)
+        result[case.get('name')] = 'PASS' if problem is None else \
+            '<mark>FAIL</mark> ' + brief(problem.get('message', problem.get('type')).replace('java.lang.', ''))
+    if sorted(test for _, _, test, _ in rows) != sorted(result):
+        sys.exit(f'build: the catalog of {cls} names other tests than the report {sorted(result)}')
+    out = ['| Partition | Expected result | Test | Result |', '|---|---|---|---|']
+    out += [f'| {p} | {e} | <code>{test}</code>, {role} | {result[test]} |' for p, e, test, role in rows]
+    return '\n'.join(out) + '\n\n' + caption(f'src/test/java/factorial/{cls}.java')
+
+
 def cover(arg):
     """Run Answers under the JaCoCo agent, then color each line of the member: fc covered, pc partly, nc not."""
     target, *inputs = arg.split()
@@ -300,7 +332,7 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'answers': answers, 'cite': cite,
+    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'answers': answers, 'catalog': catalog, 'cite': cite,
               'sut': sut, 'file': link}
 
     def expand(m):

@@ -612,6 +612,18 @@ Fuzzing in OSS-Fuzz needs no expected value. A crash, or a memory error found by
 
 ---
 
+<div class="part">8 · AI as the oracle</div>
+
+## AI writes tests from the specification
+
+{{img:ai_tests.png w:1100}}
+
+The expected values come from the AI's reading of the specification. A person still has to check each of them.
+
+<!-- 2026-12-13: JH's screenshot of Claude Code generating JUnit tests from the specification of section 1. -->
+
+---
+
 ## Summary
 
 1. **Tests by hand** are unreliable, since we cannot repeat them after every change.

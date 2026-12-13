@@ -208,23 +208,24 @@ Everybody knows factorial. Let us see whether you can break my implementation.
 <!-- 0:00 to 4:00. The room calls out inputs, and JH types them into Jam (src/test/java/factorial/Jam.java) and runs it. -->
 
 ---
-<style scoped>table { font-size: 21px; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table mark code { color: #000; }</style>
-
-## Break by hand: What your inputs should have found
-
-{{answers:0 = 0! is 1 by definition; 5 = a value from the middle; 12 = the largest n! that fits into an int; 13 = 13! is larger than the largest int, 2,147,483,647, so the result wraps around; 20 = the upper boundary, wrapped around to a negative number; 21 = above the range, it should throw an exception; -1 = below the range, the recursion never reaches 0 and the call stack runs full}}
-
-<!-- The table replaces the output block and the two bullets on overflow and stack overflow (JH, 2026-12-13). -->
-
----
 
 ## Break by hand: The code of {{sut:Recursive}}
 
 {{code:src/main/java/factorial/Recursive.java#fact}}
 
-- The return type `int` cannot hold $13!$, so every result from 13 on is wrong.
-- The recursion stops only at `n == 0`, which a negative $n$ never reaches.
-- The code never checks the range, so it never throws the `IllegalArgumentException`.
+<!-- 2026-12-13 (JH): the code first, without bullets on its errors; the next slide adds the table below it, so each
+     wrong result can be traced to a line. Dropped bullets: "The return type int cannot hold 13!, so every result from
+     13 on is wrong." "The recursion stops only at n == 0, which a negative n never reaches." "The code never checks the
+     range, so it never throws the IllegalArgumentException." Their content moved into the table's descriptions. -->
+
+---
+<style scoped>table { font-size: 18px; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table mark code { color: #000; } table td, table th { padding: 3px 8px; }</style>
+
+## Break by hand: What your inputs should have found
+
+{{code:src/main/java/factorial/Recursive.java#fact}}
+
+{{answers:0 = 0! is 1 by definition; 5 = a value from the middle; 12 = the largest n! that fits into an int; 13 = int cannot hold 13!, the result wraps around; 20 = the upper boundary, wraps around to a negative number; 21 = above the range, the code never checks it; -1 = below the range, the recursion never reaches n == 0}}
 
 ---
 

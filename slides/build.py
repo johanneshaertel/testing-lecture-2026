@@ -160,7 +160,7 @@ def io(arg):
     if other:
         other_lines = iter(sh('java', '-cp', CP, 'factorial.Answers', other.lower(), *inputs).splitlines())
     described = any(len(row) > 1 + len(extras) for row in rows)
-    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED.get(expected, f'Expected<br>({other})')] + extras + ['Description'] * described) + ' |']
+    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED.get(expected, f'Expected<br>({sut(other) if other else ""})')] + extras + ['Description'] * described) + ' |']
     out.append('|' + '---|' * (3 + len(extras) + described))
     wrong_tests = set()
     for row in rows:

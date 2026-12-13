@@ -413,7 +413,9 @@ We add `Table.fact(-1)`.
 
 {{cover:src/main/java/factorial/Table.java#FACTORIALS-fact table 5 -1}}
 
-The condition `n < 0 || n >= FACTORIALS.length` has four branches, because each of its two parts can be true or false.
+The yellow condition has four branches, since each of its two parts can be true or false.
+
+<span class="fc">Green lines</span> ran completely. <span class="pc">Yellow lines</span> ran, but not all of their branches. <span class="nc">Red lines</span> never ran.
 
 ---
 
@@ -426,6 +428,8 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 {{cover:src/main/java/factorial/Table.java#FACTORIALS-fact table 5 -1 21}}
 
 **Yet the table still contains a bug. Can you find it?**
+
+<span class="fc">Green lines</span> ran completely. <span class="pc">Yellow lines</span> ran, but not all of their branches. <span class="nc">Red lines</span> never ran.
 
 ---
 
@@ -501,11 +505,11 @@ Differential testing runs two programs for the same specification on the same in
 
 ## Two implementations, no reference
 
-The comparison flags exactly the inputs where something is wrong, but it cannot tell which side is wrong.
+We compare {{sut:Table}} with {{sut:Recursive}}. The comparison flags exactly the inputs where something is wrong, but it cannot tell which side is wrong.
 
 {{code:src/test/java/factorial/DifferentialTest.java#tableAgreesWithRecursive}}
 
-{{io:Table expected=Recursive; ; 12 | they agree from 0 up to here; 13 | Recursive overflows from here on; ...; 17 | both are wrong, each in its own way; ...; 20}}
+{{io:Table expected=Recursive; ; 12 | they agree from 0 up to here; 13 | <span class="sut recursive">Recursive</span> overflows from here on; ...; 17 | both are wrong, each in its own way; ...; 20}}
 
 <!-- 2026-12-13 (JH's idea): Table against Recursive, without the reference. It supports the row "computes in another
      way" of the oracle table in section 8. -->
@@ -568,11 +572,11 @@ A file, a request or a program is such a sequence.
 
 | The oracle or test | Example | Why it works |
 |---|---|---|
-| covers one input | `assertEquals(120, Recursive.fact(5))` | easier: a single case, no general rule |
-| checks instead of computing | a division, checked by a multiplication | easier: multiplying is easier than dividing |
-| checks one property | no `NullPointerException` | easier: it ignores the rest of the result |
-| may be slow | our `BigInteger` reference | easier: it needs no optimization |
-| computes in another way | a second implementation | it breaks the mode: two programs written independently are unlikely to agree on a wrong result |
+| covers one input | `assertEquals(120, Recursive.fact(5))` | **easier**: a single case, no general rule |
+| checks instead of computing | a division, checked by a multiplication | **easier**: multiplying is easier than dividing |
+| checks one property | no `NullPointerException` | **easier**: it ignores the rest of the result |
+| may be slow | our `BigInteger` reference | **easier**: it needs no optimization |
+| computes in another way | a second implementation | **it breaks the mode**: two programs written independently are unlikely to agree on a wrong result |
 
 **Which of these properties can an AI oracle have?**
 
@@ -594,14 +598,15 @@ Before LLMs, search-based tools already generated inputs and tests, for example 
 
 ---
 
-## Summary: Five take-aways
+## Summary
 
-1. A test calls a function on an input and checks the result against the expected result. It runs again after every change.
-2. Partitions and boundaries help us choose inputs when the specification shows the boundaries.
-3. Coverage shows which code ran. It does not prove that the tested code is correct.
-4. Inputs can come from us, from a loop, from random numbers or from mutation. A reference or a property judges them.
-5. AI can generate inputs and tests on a large scale. Its tests are only as strong as the oracle that judges them.
-
+1. **Tests by hand** are unreliable, since we cannot repeat them after every change.
+2. **Repeatable tests** are artifacts. They are code, and a test runner runs them after every change.
+3. **Systematic tests** take their inputs from the partitions of the specification and their boundaries.
+4. **Coverage** shows which code ran. It does not show that the code is correct.
+5. **Automatic inputs** come from a `for` loop over the input space, and an oracle judges each result.
+6. **Advanced inputs** need strategies, such as random inputs, mutation, search, grammars, or AI.
+7. **Oracles** work because they are easier than the code, or because they break the mode.
 ---
 
 ## Open questions

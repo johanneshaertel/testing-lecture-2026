@@ -8,14 +8,9 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
                               as a code block that links to these lines on GitHub; PATH#FROM-TO spans
                               from member FROM to the end of member TO (also in cover)
   {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS, linked to the class
-  {{answers:N = TEXT; ...}}   a table of inputs N for Recursive: its output and the reference's, from a run of
-                              Answers, and the description TEXT of each input
-  {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
-                              differing characters of expected and actual values marked
+  {{io:IMPL OPTIONS; EXTRAS; ROWS}}  a table of inputs with the output of IMPL, the expected value, extra columns
+                              and a description, computed by Answers (see io below)
   {{file:PATH}}               a link to a file of this repository on GitHub
-  {{catalog:CLASS; P | E | TEST | ROLE; ...}}  the tests of a test class as a table by partition: partition P
-                              (empty to continue the one above), its expected result E, the test and its ROLE,
-                              and the JUnit result, shortened
   {{cover:PATH#NAME ARGS}}    the member NAME, its lines colored by JaCoCo after running Answers with ARGS
   {{shot:PATH WxH SHOWN}}     a screenshot of a page of the JaCoCo report in a W x H window, SHOWN pixels wide
   {{img:FILE SIZE}}           a picture of slides/ (png or jpg), for example calc_1.jpg h:520, inlined like a screenshot
@@ -65,22 +60,6 @@ def java(arg):
         sys.exit(f'build: no class factorial.{cls} in this repository')
     return output(html.escape(sh('java', '-cp', CP, f'factorial.{cls}', *args).rstrip('\n')), path)
 
-
-
-def answers(arg):
-    """Run Answers on the inputs and tabulate each line: input, output of Recursive, expected value, description."""
-    rows = [[x.strip() for x in part.split('=', 1)] for part in arg.split(';')]
-    lines = sh('java', '-cp', CP, 'factorial.Answers', *[n for n, _ in rows]).splitlines()
-    if len(lines) != len(rows):
-        sys.exit(f'build: Answers printed {len(lines)} lines for {len(rows)} inputs')
-    out = ['| Input | Output | Expected<br>(see specification) | Description |', '|---|---|---|---|']
-    for (n, text), line in zip(rows, lines):
-        m = re.fullmatch(r'Recursive\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
-        if not m or m.group(1) != n:
-            sys.exit(f'build: unexpected line from Answers: {line!r}')
-        got = f'<code>{m.group(2)}</code>' if m.group(4) == 'ok' else f'<mark><code>{m.group(2)}</code></mark>'
-        out.append(f'| {n} | {got} | <code>{m.group(3)}</code> | {text} |')
-    return '\n'.join(out) + '\n\n' + caption('src/test/java/factorial/Answers.java')
 
 
 def sut(name):
@@ -150,65 +129,59 @@ def code(target):
     return '```java\n' + '\n'.join(body) + '\n```\n' + caption(path, first, last)
 
 
-def marked(a, b):
-    """a, with the characters marked where it differs from b, when a and b differ in only a few places."""
-    if len(a) != len(b) or sum(x != y for x, y in zip(a, b)) > len(a) // 4:
-        return html.escape(a)
-    return ''.join(html.escape(x) if x == y else f'<mark>{html.escape(x)}</mark>' for x, y in zip(a, b))
-
-
-def failure(message):
-    """A JUnit failure message, with the differing characters of expected and actual value marked."""
-    m = re.search(r'expected: <(.*?)> but was: <(.*?)>', message)
-    if not m:
-        return html.escape(message)
-    expected, actual = m.groups()
-    return html.escape(message[:m.start()]) + f'expected: &lt;{marked(expected, actual)}&gt; but was: ' \
-        f'&lt;{marked(actual, expected)}&gt;' + html.escape(message[m.end():])
-
-
-def test(cls):
-    path = f'src/test/java/factorial/{cls}.java'
+def failing(cls):
+    """The names of the tests of a class that failed or erred, from the surefire report of ./mvnw test."""
     report = ET.parse(ROOT / f'target/surefire-reports/TEST-factorial.{cls}.xml')
-    result = {}
-    for case in report.iter('testcase'):
-        name = case.get('name')
-        problem = next((p for p in (case.find('failure'), case.find('error')) if p is not None), None)
-        result[name] = f'PASS  {name}' if problem is None else \
-            f'FAIL  {name}: ' + failure(problem.get('message', problem.get('type')).replace('java.lang.', ''))
-    order = re.findall(r'void (\w+)\(', (ROOT / path).read_text())
-    if sorted(order) != sorted(result):
-        sys.exit(f'build: tests of {cls} in the source {order} differ from the report {sorted(result)}')
-    return output('\n'.join(result[name] for name in order), path)
+    return {case.get('name') for case in report.iter('testcase')
+            if case.find('failure') is not None or case.find('error') is not None}, \
+        {case.get('name') for case in report.iter('testcase')}
 
 
-
-def brief(message):
-    """A JUnit failure message in a few words, for a table cell."""
-    for pattern, form in [(r'Unexpected exception type thrown, expected: <(.*?)> but was: <(.*?)>', '{1} instead of {0}'),
-                          (r'expected: <(.*?)> but was: <(.*?)>', '{1} instead of {0}'),
-                          (r'Expected (.*?) to be thrown, but nothing was thrown\.', 'nothing thrown')]:
-        m = re.fullmatch(pattern, message)
-        if m:
-            return form.format(*[f'<code>{html.escape(g)}</code>' for g in m.groups()])
-    sys.exit(f'build: no short form for the JUnit message {message!r}')
+EXPECTED = {'spec': 'Expected<br>(see specification)', 'reference': 'Expected<br>(reference)', 'unknown': 'Expected'}
 
 
-def catalog(arg):
-    """The tests of a class by partition, with their JUnit results from the surefire report."""
-    cls, *rows = [part.strip() for part in arg.split(';')]
+def io(arg):
+    """One table for inputs: Input, Output of the implementation, Expected, extra columns, Description.
+
+    ARG is 'IMPL [expected=spec|reference|unknown] [junit=CLASS]; EXTRA | ...; N | extra | ... | description; ...'.
+    Answers computes the outputs and the reference. A wrong output is marked, unless the expected value is unknown.
+    A row '...' stands for the inputs left out. With junit=CLASS the first extra column names the test of each row,
+    and the marked rows must be exactly the tests that failed in the surefire report."""
+    head, extras, *rows = [part.strip() for part in arg.split(';')]
+    impl, *opts = head.split()
+    opts = dict(o.split('=') for o in opts)
+    expected = opts.get('expected', 'spec')
+    extras = [e.strip() for e in extras.split('|')] if extras else []
     rows = [[x.strip() for x in row.split('|')] for row in rows]
-    report = ET.parse(ROOT / f'target/surefire-reports/TEST-factorial.{cls}.xml')
-    result = {}
-    for case in report.iter('testcase'):
-        problem = next((p for p in (case.find('failure'), case.find('error')) if p is not None), None)
-        result[case.get('name')] = 'PASS' if problem is None else \
-            '<mark>FAIL</mark> ' + brief(problem.get('message', problem.get('type')).replace('java.lang.', ''))
-    if sorted(test for _, _, test, _ in rows) != sorted(result):
-        sys.exit(f'build: the catalog of {cls} names other tests than the report {sorted(result)}')
-    out = ['| Partition | Expected result | Test | Result |', '|---|---|---|---|']
-    out += [f'| {p} | {e} | <code>{test}</code>, {role} | {result[test]} |' for p, e, test, role in rows]
-    return '\n'.join(out) + '\n\n' + caption(f'src/test/java/factorial/{cls}.java')
+    inputs = [row[0] for row in rows if row[0] != '...']
+    lines = iter(sh('java', '-cp', CP, 'factorial.Answers', impl.lower(), *inputs).splitlines())
+    described = any(len(row) > 1 + len(extras) for row in rows)
+    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED[expected]] + extras + ['Description'] * described) + ' |']
+    out.append('|' + '---|' * (3 + len(extras) + described))
+    wrong_tests = set()
+    for row in rows:
+        if row[0] == '...':
+            out.append('| ' + ' | '.join(['…'] * (3 + len(extras) + described)) + ' |')
+            continue
+        line = next(lines)
+        m = re.fullmatch(rf'{impl}\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
+        if not m or m.group(1) != row[0]:
+            sys.exit(f'build: unexpected line from Answers: {line!r}')
+        wrong = m.group(4) == 'WRONG'
+        got = f'<code>{m.group(2)}</code>'
+        cells = [row[0], f'<mark>{got}</mark>' if wrong and expected != 'unknown' else got,
+                 '?' if expected == 'unknown' else f'<code>{m.group(3)}</code>']
+        cells += [f'<code>{x}</code>' if i == 0 and 'junit' in opts else x for i, x in enumerate(row[1:1 + len(extras)])]
+        cells += [row[1 + len(extras)] if len(row) > 1 + len(extras) else ''] * described
+        out.append('| ' + ' | '.join(cells) + ' |')
+        if wrong:
+            wrong_tests.add(row[1] if 'junit' in opts else None)
+    if 'junit' in opts:
+        failed, tests = failing(opts['junit'])
+        named = {row[1] for row in rows if row[0] != '...'}
+        if named != tests or wrong_tests != failed:
+            sys.exit(f'build: the table disagrees with {opts["junit"]}: tests {sorted(tests)}, failed {sorted(failed)}')
+    return '\n'.join(out) + '\n\n' + caption('src/test/java/factorial/Answers.java')
 
 
 def cover(arg):
@@ -332,7 +305,7 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'answers': answers, 'catalog': catalog, 'cite': cite,
+    macros = {'code': code, 'java': java, 'cover': cover, 'shot': shot, 'img': img, 'io': io, 'cite': cite,
               'sut': sut, 'file': link}
 
     def expand(m):

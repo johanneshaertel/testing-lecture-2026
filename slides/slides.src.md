@@ -38,6 +38,8 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 .refs ol { margin-top: 0; }
 .small { font-size: 19px; }
 .todo { color: #b00; font-size: 18px; }
+table code, table mark code { background: none !important; color: inherit !important; font-size: 1em !important; padding: 0 !important; }
+table mark { color: #000; }
 .credit { font-size: 12px; color: #6a7f8c; width: 0; min-width: 100%; }
 .credit a { color: #6a7f8c; }
 </style>
@@ -219,13 +221,13 @@ Their code stays hidden for now.
      range, so it never throws the IllegalArgumentException." Their content moved into the table's descriptions. -->
 
 ---
-<style scoped>table { font-size: 18px; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table mark code { color: #000; } table td, table th { padding: 3px 8px; }</style>
+<style scoped>table { font-size: 18px; } table td, table th { padding: 3px 8px; }</style>
 
 ## Break by hand: What your inputs should have found
 
 {{code:src/main/java/factorial/Recursive.java#fact}}
 
-{{answers:0 = 0! is 1 by definition; 5 = a value from the middle; 12 = the largest n! that fits into an int; 13 = int cannot hold 13!, the result wraps around; 20 = the upper boundary, wraps around to a negative number; 21 = above the range, the code never checks it; -1 = below the range, the recursion never reaches n == 0}}
+{{io:Recursive; ; 0 | 0! is 1 by definition; 5 | a value from the middle; 12 | the largest n! that fits into an int; 13 | int cannot hold 13!, the result wraps around; 20 | the upper boundary, wraps around to a negative number; 21 | above the range, the code never checks it; -1 | below the range, the recursion never reaches n == 0}}
 
 ---
 
@@ -306,13 +308,13 @@ This gives five tests, for −1, 0, 5, 20 and 21. The technique is standard text
 
 ---
 
-<style scoped>table { font-size: 19px; } table td, table th { padding: 4px 10px; } table mark { color: #000; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table td:nth-child(3), table th { white-space: nowrap; }</style>
+<style scoped>table { font-size: 19px; } table td, table th { padding: 4px 10px; } table td:nth-child(3), table th { white-space: nowrap; }</style>
 
 ## Systematic test design: The catalog finds three bugs
 
 We run the five tests on {{sut:Recursive}}:
 
-{{catalog:RecursiveTest; $n < 0$ | exception | minusOne | boundary −1; $0 \le n \le 20$ | $n!$ | zero | boundary 0; | | five | middle 5; | | twenty | boundary 20; $n > 20$ | exception | twentyOne | boundary 21}}
+{{io:Recursive junit=RecursiveTest; Test | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
 
 - The catalog does not contain 13. The test for 20 still found the overflow.
 
@@ -327,7 +329,7 @@ We run the five tests on {{sut:Recursive}}:
 
 ---
 
-<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } table mark { color: #000; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } section pre code { font-size: 17px !important; }</style>
+<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } section pre code { font-size: 17px !important; }</style>
 
 ## Coverage: The same catalog for {{sut:Table}}
 
@@ -335,7 +337,7 @@ We run the five tests on {{sut:Recursive}}:
 
 {{sut:Table}} looks up each result in a table of 21 precomputed values. We run the same five tests on it:
 
-{{catalog:TableTest; $n < 0$ | exception | minusOne | boundary −1; $0 \le n \le 20$ | $n!$ | zero | boundary 0; | | five | middle 5; | | twenty | boundary 20; $n > 20$ | exception | twentyOne | boundary 21}}
+{{io:Table junit=TableTest; Test | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
 
 All five tests pass. **Is {{sut:Table}} correct?**
 
@@ -380,10 +382,8 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 {{shot:target/site/jacoco/factorial/index.html 1010x150 1150}}
 
 - Our tests cover 100 % of the lines and branches of {{sut:Recursive}} and {{sut:Table}}. Both still have bugs.
-- Coverage tells us which code ran. It does not tell us whether the tests checked the results.
+- Coverage tells us which code ran, so it helps us find untested code. It does not tell us whether the tests checked the results, so it does not prove that the tested code is correct.
 - We expect tests with more coverage to find more bugs. This is a correlation and no guarantee, and researchers have examined it empirically {{cite:conf/icse/InozemtsevaH14}}.
-
-Coverage helps us find untested code. It does not prove that the tested code is correct.
 
 <!-- The bars: their length shows the size of the class (Table has 104 instructions, most of them for its array; Recursive has 11), their color the share that ran. Both are fully green. -->
 
@@ -400,24 +400,36 @@ Coverage helps us find untested code. It does not prove that the tested code is 
 
 ---
 
-## Generated inputs: A slow and obvious reference
+## Generated inputs: A loop over all inputs
+
+A loop can run {{sut:Table}} on every input from 0 to 20. But what is the expected result?
+
+{{io:Table expected=unknown; ; 0; 1; 2; ...; 16; 17; 18; ...; 20}}
+
+---
+
+## Generated inputs: Our oracle
 
 {{code:src/test/java/factorial/Reference.java#fact}}
 
 - A `BigInteger` never overflows, so the reference computes every value exactly.
 - A reference may be slow. It must be obviously correct, because we trust its results.
 
+It is not always easy to find an oracle. Sometimes it is enough to check properties of the output, for example that no unexpected exception occurs.
+
 ---
+<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 8px; } section pre code { font-size: 17px !important; }</style>
 
 ## Generated inputs: Differential testing with a `for` loop
 
-The loop compares {{sut:Table}} with the reference on every input from 0 to 20. A second loop does the same for {{sut:Recursive}}.
+Differential testing runs two programs for the same specification on the same inputs and compares the results {{cite:journals/dtj/McKeeman98}}.
 
 {{code:src/test/java/factorial/DifferentialTest.java#tableAgreesWithReference}}
 
-{{test:DifferentialTest}}
+{{io:Table expected=reference; ; 0; ...; 16; 17 | two digits are swapped in entry 17 of the table; 18; ...; 20}}
 
-In entry 17 of the table, two digits are swapped. Differential testing runs two programs for the same specification on the same inputs and compares the results {{cite:journals/dtj/McKeeman98}}.
+<!-- Dropped 2026-12-13: the JUnit output of DifferentialTest (both loops fail) and "A second loop does the same for
+     Recursive." -->
 
 ---
 

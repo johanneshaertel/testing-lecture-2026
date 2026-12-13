@@ -616,9 +616,11 @@ Fuzzing in OSS-Fuzz needs no expected value. A crash, or a memory error found by
 
 ## AI writes tests from the specification
 
-{{img:ai_tests.png w:1100}}
+{{img:ai_tests.png w:980}}
 
-The expected values come from the AI's reading of the specification. A person still has to check each of them.
+The expected values come from the AI's reading of the specification.
+
+**A test is easier to write than the full solution. Why should an AI not benefit from that, as we do?**
 
 <!-- 2026-12-13: JH's screenshot of Claude Code generating JUnit tests from the specification of section 1. -->
 

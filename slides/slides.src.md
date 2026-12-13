@@ -39,6 +39,7 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 .refs ol { margin-top: 0; }
 .small { font-size: 19px; }
 .todo { color: #b00; font-size: 18px; }
+.big { font-size: 34px; font-weight: bold; color: #d84315; margin-top: 24px; }
 .part { color: #d84315; font-weight: bold; font-size: 18px; margin-bottom: -10px; }
 section.divider h2 { color: #d84315; }
 table code, table mark code { background: none !important; color: inherit !important; font-size: 1em !important; padding: 0 !important; }
@@ -286,7 +287,7 @@ Their code stays hidden for now.
 
 <div class="part">3 · Automation of tests</div>
 
-## Running tests is code
+## IDE support and test runners
 
 {{img:tests_vscode.png w:640}}
 
@@ -333,7 +334,7 @@ Their code stays hidden for now.
 </div>
 </div>
 
-This gives five tests, for −1, 0, 5, 20 and 21. The technique is standard textbook material (Sommerville, *Software Engineering*, 10th ed., Ch. 8).
+These five tests form **our catalog**: −1, 0, 5, 20 and 21. The technique is standard textbook material (Sommerville, *Software Engineering*, 10th ed., Ch. 8).
 
 ---
 
@@ -345,7 +346,7 @@ This gives five tests, for −1, 0, 5, 20 and 21. The technique is standard text
 
 We run the five tests on {{sut:Recursive}}:
 
-{{io:Recursive junit=RecursiveTest; Test | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
+{{io:Recursive junit=RecursiveTest; Our catalog | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
 
 - The catalog does not contain 13. The test for 20 still found the overflow.
 
@@ -370,7 +371,7 @@ We run the five tests on {{sut:Recursive}}:
 
 {{sut:Table}} looks up each result in a table of 21 precomputed values. We run the same five tests on it:
 
-{{io:Table junit=TableTest; Test | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
+{{io:Table junit=TableTest; Our catalog | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
 
 All five tests pass. **Is {{sut:Table}} correct?**
 
@@ -480,62 +481,76 @@ Differential testing runs two programs for the same specification on the same in
 
 ---
 
-<div class="part">6 · Generated inputs</div>
+<!-- _class: lead divider -->
 
-## Random inputs
-
-Our fuzzer draws random numbers and lets the property and the reference judge each answer:
-
-{{code:src/test/java/factorial/Fuzzer.java#random}}
-
-{{java:Fuzzer random}}
-
-- Almost every `int` lies outside 0 to 20, so random inputs crash {{sut:Recursive}} at once. The property alone finds this.
-- A random `int` is 17 with a chance of 1 in 4,294,967,296. Random inputs practically never find the bug in {{sut:Table}}.
+## 7 · Advanced inputs
+### What if our inputs get more complicated?
 
 ---
 
-<div class="part">6 · Generated inputs</div>
+<style scoped>table { font-size: 21px; }</style>
 
-## Mutated inputs
+<div class="part">7 · Advanced inputs</div>
 
-A second strategy takes an input from our tests and changes it a little:
+## How many inputs are there?
 
-{{code:src/test/java/factorial/Fuzzer.java#mutate}}
-
-{{java:Fuzzer mutation}}
-
-Mutation stays close to the inputs of our tests. From 20 it reaches 17 and finds the bug in {{sut:Table}}.
-
----
-
-<div class="part">6 · Generated inputs</div>
-
-## From hand-picked to generated inputs
-
-| Strategy | It needs | It found |
+| Input | Inputs to try | A loop over all of them |
 |---|---|---|
-| partitions and boundaries | the specification | three bugs in {{sut:Recursive}}, none in {{sut:Table}} |
-| a `for` loop over 0 to 20 | a small, known range | 13 in {{sut:Recursive}}, 17 in {{sut:Table}} |
-| random inputs | nothing | crashes of {{sut:Recursive}} |
-| mutated inputs | inputs from our tests | crashes and wrong values of {{sut:Recursive}}, 17 in {{sut:Table}} |
+| one `int`, effectively 0 to 20 (factorial) | 21 | yes, our differential test |
+| one `int`, full range | $2^{32}$, about 4.3 billion | possible, but slow |
+| two `int`s | $2^{64}$, about $1.8 \cdot 10^{19}$ | no |
+| $n$ `int`s: a sequence of actions or characters | unbounded | no, the general case |
 
-Every strategy also needs an oracle that judges the results: an expected value, a property or a reference.
+A file, a request or a program is such a sequence.
 
-<div class="small">More strategies are in <i>The Fuzzing Book</i> {{cite:fuzzingbook2024}}. An early study of random inputs: {{cite:journals/cacm/MillerFS90}}.</div>
+---
+
+<div class="part">7 · Advanced inputs</div>
+
+## Ideas to pick inputs
+
+- **Random** inputs from the whole input space.
+- **Mutation** of inputs we already have, as in fuzzing.
+- **Search** guided by a measure such as coverage, as in EvoSuite {{cite:conf/sigsoft/FraserA11}}.
+- **Grammars** that describe valid inputs {{cite:fuzzingbook2024}}.
+- **Large language models** that generate inputs from the specification or the code.
+
+<div class="big">All of these assume that we have an oracle.</div>
+
+<!-- Draft (2026-12-13): the ideas stay abstract; JH decides which to show in detail. Random and mutated inputs on
+     factorial are in the material at the end. -->
 
 ---
 
 <!-- _class: lead divider -->
 
-## 7 · AI writes tests
-### Inputs, implementations and test cases from AI
-
-<!-- Say: For factorial, the input is a single `int`. Real programs take files, requests or source code, and AI can generate such inputs on a large scale. The question is who judges the results. -->
+## 8 · AI as the oracle
+### Who judges the results?
 
 ---
 
-<div class="part">7 · AI writes tests</div>
+<style scoped>table { font-size: 21px; }</style>
+
+<div class="part">8 · AI as the oracle</div>
+
+## What makes an oracle easier than the code?
+
+| The oracle | Example | Why it is easier |
+|---|---|---|
+| checks instead of computing | a division, checked by a multiplication | multiplying is easier than dividing |
+| checks one property | no `NullPointerException` | it ignores the rest of the result |
+| covers one input | `assertEquals(120, Recursive.fact(5))` | one known value, no general rule |
+| may be slow | our `BigInteger` reference | it needs no optimization |
+| computes in another way | a second implementation | a difference shows a mistake in one of them |
+
+**Which of these properties can an AI oracle have?**
+
+<!-- Draft (2026-12-13), JH: "implementation and test/oracles often have an asymtery in complextity"; the division
+     checked by a multiplication is his example from learning to divide by hand. -->
+
+---
+
+<div class="part">8 · AI as the oracle</div>
 
 ## Who judges the result?
 
@@ -552,7 +567,7 @@ The first row as a JUnit test: {{file:src/test/java/factorial/RecordsTheBugTest.
 
 ---
 
-<div class="part">7 · AI writes tests</div>
+<div class="part">8 · AI as the oracle</div>
 
 ## What the studies report
 
@@ -591,3 +606,57 @@ Before LLMs, search-based tools already generated inputs and tests, for example 
 Course book: I. Sommerville, *Software Engineering*, 10th ed., Pearson 2015.
 
 </div>
+
+---
+
+<!-- _class: lead divider -->
+<!-- _paginate: false -->
+
+## Material
+### Random and mutated inputs on factorial
+
+---
+
+<div class="part">Material</div>
+
+## Random inputs
+
+Our fuzzer draws random numbers and lets the property and the reference judge each answer:
+
+{{code:src/test/java/factorial/Fuzzer.java#random}}
+
+{{java:Fuzzer random}}
+
+- Almost every `int` lies outside 0 to 20, so random inputs crash {{sut:Recursive}} at once. The property alone finds this.
+- A random `int` is 17 with a chance of 1 in 4,294,967,296. Random inputs practically never find the bug in {{sut:Table}}.
+
+---
+
+<div class="part">Material</div>
+
+## Mutated inputs
+
+A second strategy takes an input from our tests and changes it a little:
+
+{{code:src/test/java/factorial/Fuzzer.java#mutate}}
+
+{{java:Fuzzer mutation}}
+
+Mutation stays close to the inputs of our tests. From 20 it reaches 17 and finds the bug in {{sut:Table}}.
+
+---
+
+<div class="part">Material</div>
+
+## From hand-picked to generated inputs
+
+| Strategy | It needs | It found |
+|---|---|---|
+| partitions and boundaries | the specification | three bugs in {{sut:Recursive}}, none in {{sut:Table}} |
+| a `for` loop over 0 to 20 | a small, known range | 13 in {{sut:Recursive}}, 17 in {{sut:Table}} |
+| random inputs | nothing | crashes of {{sut:Recursive}} |
+| mutated inputs | inputs from our tests | crashes and wrong values of {{sut:Recursive}}, 17 in {{sut:Table}} |
+
+Every strategy also needs an oracle that judges the results: an expected value, a property or a reference.
+
+<div class="small">More strategies are in <i>The Fuzzing Book</i> {{cite:fuzzingbook2024}}. An early study of random inputs: {{cite:journals/cacm/MillerFS90}}.</div>

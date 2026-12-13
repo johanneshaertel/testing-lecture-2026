@@ -160,12 +160,14 @@ def io(arg):
     if other:
         other_lines = iter(sh('java', '-cp', CP, 'factorial.Answers', other.lower(), *inputs).splitlines())
     described = any(len(row) > 1 + len(extras) for row in rows)
-    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED.get(expected, f'Expected<br>({sut(other) if other else ""})')] + extras + ['Description'] * described) + ' |']
-    out.append('|' + '---|' * (3 + len(extras) + described))
+    verdict = expected != 'unknown'  # a Result column with PASS or FAIL, unless the expected value is unknown
+    out = ['| ' + ' | '.join(['Input', 'Output', EXPECTED.get(expected, f'Expected<br>({sut(other) if other else ""})')]
+                             + ['Result'] * verdict + extras + ['Description'] * described) + ' |']
+    out.append('|' + '---|' * (3 + verdict + len(extras) + described))
     wrong_tests = set()
     for row in rows:
         if row[0] == '...':
-            out.append('| ' + ' | '.join(['…'] * (3 + len(extras) + described)) + ' |')
+            out.append('| ' + ' | '.join(['…'] * (3 + verdict + len(extras) + described)) + ' |')
             continue
         line = next(lines)
         m = re.fullmatch(rf'{impl}\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
@@ -182,6 +184,7 @@ def io(arg):
         cells = [row[0], f'<mark>{got}</mark>' if wrong and expected != 'unknown' else got,
                  '?' if expected == 'unknown' else
                  f'<mark><code>{want}</code></mark>' if wrong and other else f'<code>{want}</code>']
+        cells += ['<span class="fail">FAIL</span>' if wrong else '<span class="pass">PASS</span>'] * verdict
         cells += [f'<code>{x}</code>' if i == 0 and 'junit' in opts else x for i, x in enumerate(row[1:1 + len(extras)])]
         cells += [row[1 + len(extras)] if len(row) > 1 + len(extras) else ''] * described
         out.append('| ' + ' | '.join(cells) + ' |')

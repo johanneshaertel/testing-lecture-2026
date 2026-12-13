@@ -44,6 +44,8 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 section.divider h2 { color: #d84315; }
 table code, table mark code { background: none !important; color: inherit !important; font-size: 1em !important; padding: 0 !important; }
 table mark { color: #000; }
+.pass { color: #2e7d32; font-weight: bold; }
+.fail { color: #c62828; font-weight: bold; }
 .credit { font-size: 12px; color: #6a7f8c; width: 0; min-width: 100%; }
 .credit a { color: #6a7f8c; }
 </style>

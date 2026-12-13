@@ -279,6 +279,9 @@ def entry(key):
 
 
 def authors(e):
+    """The authors, or the organization of an entry without authors (a team's blog post)."""
+    if 'author' not in e:
+        return [clean(e['organization'])]
     return [clean(a) for a in re.split(r'\s+and\s+', e['author'])]
 
 
@@ -288,7 +291,7 @@ def venue(e):
 
 
 def short(e):
-    last = [a.split()[-1] for a in authors(e)]
+    last = [a.split()[-1] for a in authors(e)] if 'author' in e else authors(e)
     who = last[0] if len(last) == 1 else f'{last[0]} and {last[1]}' if len(last) == 2 else f'{last[0]} et al.'
     return f'{who}, {venue(e)} {e["year"]}'.replace(',  ', ', ')
 

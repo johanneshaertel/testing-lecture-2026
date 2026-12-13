@@ -585,16 +585,30 @@ A file, a request or a program is such a sequence.
 
 ---
 
+<style scoped>table { font-size: 20px; } table td, table th { padding: 4px 10px; } table td:nth-child(1), table td:nth-child(2) { white-space: nowrap; }</style>
+
 <div class="part">8 · AI as the oracle</div>
 
-## What the studies report
+## AI finds bugs in popular open-source software
 
-- **TestPilot** generated unit tests for 25 npm packages with 1,684 API functions. The median statement coverage was 70.2 % and the branch coverage 52.8 %, against 51.3 % and 25.6 % for the earlier tool Nessie {{cite:journals/tse/SchaferNET24}}.
-- **TestGen-LLM** ran at Meta on Instagram Reels and Stories. 75 % of its test cases built, 57 % passed reliably, and 25 % increased coverage. Engineers accepted 73 % of its recommendations {{cite:conf/sigsoft/AlshahwanCFGHHM24}}.
+| When | Who | What was found |
+|---|---|---|
+| Nov 2024 | Google, Big Sleep | an exploitable stack buffer underflow in SQLite {{cite:bigsleep2024}} |
+| Nov 2024 | Google, OSS-Fuzz | 26 new vulnerabilities with AI-generated fuzz targets, one of them in OpenSSL, likely present for two decades {{cite:ossfuzzai2024}} |
+| Jan 2026 | AISLE | all 12 security issues fixed in one OpenSSL release {{cite:aisle2026}} |
+| Feb 2026 | Anthropic, Claude Opus 4.6 | more than 500 high-severity vulnerabilities in open-source software {{cite:anthropic0days2026}} |
+| Oct 2026 | Anthropic | remotely triggerable code execution in the Linux kernel's networking stack, patched upstream {{cite:anthropicvulns2026}} |
 
-TestGen-LLM keeps a test only if it builds, passes, and adds coverage. Deciding the expected output is the hard part of testing, known as the oracle problem {{cite:journals/tse/BarrHMSY15}}.
+Fuzzing in OSS-Fuzz needs no expected value. A crash, or a memory error found by a sanitizer, is the oracle.
 
-Before LLMs, search-based tools already generated inputs and tests, for example EvoSuite for Java {{cite:conf/sigsoft/FraserA11}} and Pynguin for Python {{cite:conf/icse/LukasczykF22}}.
+<!-- Sources checked on 2026-12-13 against the primary pages (verbatim quotes): Project Zero 2024-11-01 ("the first
+     real-world vulnerability discovered by the Big Sleep agent: an exploitable stack buffer underflow in SQLite");
+     Google Security Blog 2024-11-20 ("26 new vulnerabilities", CVE-2024-9143, "likely been present for two decades");
+     AISLE 2026-02-08 (OpenSSL release of 2026-01-27, CTO: "This release is fixing 12 security issues, all disclosed to
+     us by AISLE."); Anthropic 2026-02-05 ("more than 500 high-severity vulnerabilities", Claude Opus 4.6); Anthropic
+     Frontier Red Team 2026-10-27 ("remotely triggerable (zero-click) arbitrary code execution vulnerabilities in the
+     Linux kernel's networking stack, which have since been patched upstream"). Replaces "What the studies report"
+     (TestPilot, TestGen-LLM), JH: "all to fine grained". -->
 
 ---
 
@@ -607,13 +621,6 @@ Before LLMs, search-based tools already generated inputs and tests, for example 
 5. **Automatic inputs** come from a `for` loop over the input space, and an oracle judges each result.
 6. **Advanced inputs** need strategies, such as random inputs, mutation, search, grammars, or AI.
 7. **Oracles** work because they are easier than the code, or because they break the mode.
----
-
-## Open questions
-
-- Can we write a test case in natural language? Would it then be a requirement?
-- What is the difference between a program and its test?
-- Do we still need to read test cases?
 ---
 
 ## References

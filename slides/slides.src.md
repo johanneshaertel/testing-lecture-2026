@@ -314,22 +314,7 @@ We run the five tests on {{sut:Recursive}}:
 
 {{catalog:RecursiveTest; $n < 0$ | exception | minusOne | boundary −1; $0 \le n \le 20$ | $n!$ | zero | boundary 0; | | five | middle 5; | | twenty | boundary 20; $n > 20$ | exception | twentyOne | boundary 21}}
 
-- Each failure is reproducible. The same input fails on every run and on every machine.
 - The catalog does not contain 13. The test for 20 still found the overflow.
-
----
-
-<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } table mark { color: #000; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } section pre code { font-size: 17px !important; }</style>
-
-## Systematic test design: The same catalog for {{sut:Table}}
-
-{{code:src/main/java/factorial/Table.java#fact}}
-
-{{sut:Table}} looks up each result in a table of 21 precomputed values. We run the same five tests on it:
-
-{{catalog:TableTest; $n < 0$ | exception | minusOne | boundary −1; $0 \le n \le 20$ | $n!$ | zero | boundary 0; | | five | middle 5; | | twenty | boundary 20; $n > 20$ | exception | twentyOne | boundary 21}}
-
-All five tests pass. **Is {{sut:Table}} correct?**
 
 ---
 
@@ -338,7 +323,21 @@ All five tests pass. **Is {{sut:Table}} correct?**
 ## 5 · Coverage
 ### How much did we test?
 
-<!-- Say: All five tests pass for {{sut:Table}}. Coverage measures how much of its code these tests ran. -->
+<!-- Say: A second implementation, Table. Coverage measures how much of its code our tests ran. -->
+
+---
+
+<style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } table mark { color: #000; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } section pre code { font-size: 17px !important; }</style>
+
+## Coverage: The same catalog for {{sut:Table}}
+
+{{code:src/main/java/factorial/Table.java#fact}}
+
+{{sut:Table}} looks up each result in a table of 21 precomputed values. We run the same five tests on it:
+
+{{catalog:TableTest; $n < 0$ | exception | minusOne | boundary −1; $0 \le n \le 20$ | $n!$ | zero | boundary 0; | | five | middle 5; | | twenty | boundary 20; $n > 20$ | exception | twentyOne | boundary 21}}
+
+All five tests pass. **Is {{sut:Table}} correct?**
 
 ---
 

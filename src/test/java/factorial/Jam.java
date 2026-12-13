@@ -3,10 +3,9 @@ package factorial;
 public class Jam {
 
     public static void main(String[] args) {
-        // Keep it simple.
-        System.out.println(Recursive.fact(21));
+        // Give me inputs that break Recursive.
+        System.out.println(Recursive.fact(1));
 
-        // System.out.println(Table.fact(-1));
+        // System.out.println(Table.fact(1));
     }
-
 }

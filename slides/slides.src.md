@@ -160,14 +160,14 @@ By definition, `fact(0) = 1`.
 
 <!-- _class: lead -->
 
-## 1 · Break my factorial
-### Find inputs that break the code
+## 0 · Implement factorial
+### What should the code do?
 
-Everybody knows factorial. Let us see whether you can break my implementation.
+We start from a specification and two implementations of it.
 
 ---
 
-## Break my factorial: One specification, two implementations
+## Implement factorial: One specification, two implementations
 
 **Specification.** `fact(n)` returns $n! = 1 \cdot 2 \cdot \ldots \cdot n$ for $0 \le n \le 20$, with $0! = 1$.
 For every other $n$, it throws an `IllegalArgumentException`.
@@ -177,22 +177,35 @@ I wrote two implementations of this specification:
 - {{sut:Recursive}} computes $n!$ with the textbook recursion.
 - {{sut:Table}} looks $n!$ up in a table of precomputed values.
 
-Their code stays hidden for now. **Give me inputs that break {{sut:Recursive}}.**
-
-<div class="todo">[JH: live in VS Code. In Jam (src/test/java/factorial/Jam.java), print fact for each input the room calls out.]</div>
-
-<!-- 0:00 to 4:00. The room calls out inputs, and JH types them into Jam. Answers prints the answer, the reference and ok or WRONG. -->
+Their code stays hidden for now.
 
 ---
 
-## Break my factorial: What your inputs found
+<!-- _class: lead -->
 
-{{java:Answers 0 5 12 13 20 21 -1}}
+## 1 · Break my factorial
+### Find inputs that break the code
 
-- **Overflow.** A Java `int` holds at most 2,147,483,647, but $13! = 6{,}227{,}020{,}800$ is larger. The result wraps around and can stay positive and plausible.
-- **Stack overflow.** Each call of `fact` waits on the call stack until the next call returns. For $n < 0$, the recursion never reaches 0, so the stack runs full.
+Everybody knows factorial. Let us see whether you can break my implementation.
 
-<!-- A recap for those who missed the lecture on crashes. -->
+---
+
+## Break my factorial: Give me inputs
+
+**Give me inputs that break {{sut:Recursive}}.**
+
+{{img:jam_vscode.png w:860}}
+
+<!-- 0:00 to 4:00. The room calls out inputs, and JH types them into Jam (src/test/java/factorial/Jam.java) and runs it. -->
+
+---
+<style scoped>table { font-size: 21px; } table code { background: none; color: inherit; font-size: 1em; padding: 0; } table mark code { color: #000; }</style>
+
+## Break my factorial: What your inputs should have found
+
+{{answers:0 = 0! is 1 by definition; 5 = a value from the middle; 12 = the largest n! that fits into an int; 13 = 13! is larger than the largest int, 2,147,483,647, so the result wraps around; 20 = the upper boundary, wrapped around to a negative number; 21 = above the range, it should throw an exception; -1 = below the range, the recursion never reaches 0 and the call stack runs full}}
+
+<!-- The table replaces the output block and the two bullets on overflow and stack overflow (JH, 2026-12-13). -->
 
 ---
 

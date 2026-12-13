@@ -8,6 +8,8 @@ renders slides/slides.pdf with Marp. Every macro must resolve, or the build stop
                               as a code block that links to these lines on GitHub; PATH#FROM-TO spans
                               from member FROM to the end of member TO (also in cover)
   {{java:CLASS ARGS}}         the output of the main method of factorial.CLASS, run with ARGS, linked to the class
+  {{answers:N = TEXT; ...}}   a table of inputs N for Recursive: its output and the reference's, from a run of
+                              Answers, and the description TEXT of each input
   {{test:CLASS}}              the JUnit results of a test class, one line per test, in source order, with the
                               differing characters of expected and actual values marked
   {{file:PATH}}               a link to a file of this repository on GitHub
@@ -59,6 +61,23 @@ def java(arg):
     if path is None:
         sys.exit(f'build: no class factorial.{cls} in this repository')
     return output(html.escape(sh('java', '-cp', CP, f'factorial.{cls}', *args).rstrip('\n')), path)
+
+
+
+def answers(arg):
+    """Run Answers on the inputs and tabulate each line: input, output of Recursive, expected value, description."""
+    rows = [[x.strip() for x in part.split('=', 1)] for part in arg.split(';')]
+    lines = sh('java', '-cp', CP, 'factorial.Answers', *[n for n, _ in rows]).splitlines()
+    if len(lines) != len(rows):
+        sys.exit(f'build: Answers printed {len(lines)} lines for {len(rows)} inputs')
+    out = ['| Input | Output | Expected | Description |', '|---|---|---|---|']
+    for (n, text), line in zip(rows, lines):
+        m = re.fullmatch(r'Recursive\.fact\((-?\d+)\) = (\S+)\s+reference: (\S+)\s+(ok|WRONG)', line.strip())
+        if not m or m.group(1) != n:
+            sys.exit(f'build: unexpected line from Answers: {line!r}')
+        got = f'<code>{m.group(2)}</code>' if m.group(4) == 'ok' else f'<mark><code>{m.group(2)}</code></mark>'
+        out.append(f'| {n} | {got} | <code>{m.group(3)}</code> | {text} |')
+    return '\n'.join(out) + '\n\n' + caption('src/test/java/factorial/Answers.java')
 
 
 def sut(name):
@@ -281,7 +300,7 @@ def build():
         order.extend(k for k in keys if k not in order)
         return '(' + '; '.join(short(entry(k)) for k in keys) + ')'
 
-    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'cite': cite,
+    macros = {'code': code, 'java': java, 'test': test, 'cover': cover, 'shot': shot, 'img': img, 'answers': answers, 'cite': cite,
               'sut': sut, 'file': link}
 
     def expand(m):

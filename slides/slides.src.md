@@ -280,6 +280,9 @@ Their code stays hidden for now.
 
 ## Systematic test design: Partitions and boundaries
 
+> **Specification.** `fact(n)` returns $n! = 1 \cdot 2 \cdot \ldots \cdot n$ for $0 \le n \le 20$, with $0! = 1$.
+> For every other $n$, it throws an `IllegalArgumentException`.
+
 <div class="cols">
 <div>
 

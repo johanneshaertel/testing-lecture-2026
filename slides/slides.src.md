@@ -8,7 +8,7 @@ footer: 'Johannes Härtel · Software Testing'
 <style>
 section {
   justify-content: flex-start !important;
-  padding-top: 40px !important;
+  padding-top: 24px !important;
   font-size: 24px;
 }
 section > h1:first-child,
@@ -28,6 +28,7 @@ section pre.out code { font-size: 16px !important; white-space: pre-wrap; }
 .sut.table { background: #b7471b; }
 mark { background: #ffd54f; color: #000; }
 pre.cov { background: #fff; padding: 10px; }
+section pre.cov, section pre.cov code { font-size: 17px !important; }
 pre.cov span { display: block; color: #222; }
 .fc { background: #ccffcc; }
 .pc { background: #ffffcc; }
@@ -38,6 +39,8 @@ span.fc, span.pc, span.nc { padding: 0 5px; }
 .refs ol { margin-top: 0; }
 .small { font-size: 19px; }
 .todo { color: #b00; font-size: 18px; }
+.part { color: #d84315; font-weight: bold; font-size: 18px; margin-bottom: -10px; }
+section.divider h2 { color: #d84315; }
 table code, table mark code { background: none !important; color: inherit !important; font-size: 1em !important; padding: 0 !important; }
 table mark { color: #000; }
 .credit { font-size: 12px; color: #6a7f8c; width: 0; min-width: 100%; }
@@ -59,7 +62,7 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 0 · Recap
 ### What is factorial?
@@ -69,7 +72,9 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 ---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
 
-## Recap: Factorial
+<div class="part">0 · Recap</div>
+
+## Factorial
 
 <div class="cols">
 <div>
@@ -91,7 +96,9 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 ---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
 
-## Recap: Factorial
+<div class="part">0 · Recap</div>
+
+## Factorial
 
 <div class="cols">
 <div>
@@ -114,7 +121,9 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 ---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
 
-## Recap: Factorial
+<div class="part">0 · Recap</div>
+
+## Factorial
 
 <div class="cols">
 <div>
@@ -138,7 +147,9 @@ Code and slides: [github.com/johanneshaertel/testing-lecture-2026](https://githu
 ---
 <style scoped>section p, section li { font-size: 30px; } section code { font-size: 1em; background: none; color: inherit; padding: 0; } .cols { grid-template-columns: 1fr auto; }</style>
 
-## Recap: Factorial
+<div class="part">0 · Recap</div>
+
+## Factorial
 
 <div class="cols">
 <div>
@@ -169,7 +180,7 @@ By definition, `fact(0) = 1`.
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 1 · Implement from a specification
 ### What should the code do?
@@ -178,7 +189,9 @@ By definition, `fact(0) = 1`.
 
 ---
 
-## Implement from a specification: Two implementations
+<div class="part">1 · Implement from a specification</div>
+
+## Two implementations
 
 **Specification.** `fact(n)` returns $n! = 1 \cdot 2 \cdot \ldots \cdot n$ for $0 \le n \le 20$, with $0! = 1$.
 For every other $n$, it throws an `IllegalArgumentException`.
@@ -192,7 +205,7 @@ Their code stays hidden for now.
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 2 · Break by hand
 ### Find inputs that break the code
@@ -201,17 +214,21 @@ Their code stays hidden for now.
 
 ---
 
-## Break by hand: Give me inputs
+<div class="part">2 · Break by hand</div>
+
+## Give me inputs
 
 **Give me inputs that break {{sut:Recursive}}.**
 
-{{img:jam_vscode.png w:860}}
+{{img:jam_vscode.png w:760}}
 
 <!-- 0:00 to 4:00. The room calls out inputs, and JH types them into Jam (src/test/java/factorial/Jam.java) and runs it. -->
 
 ---
 
-## Break by hand: The code of {{sut:Recursive}}
+<div class="part">2 · Break by hand</div>
+
+## The code of {{sut:Recursive}}
 
 {{code:src/main/java/factorial/Recursive.java#fact}}
 
@@ -223,7 +240,9 @@ Their code stays hidden for now.
 ---
 <style scoped>table { font-size: 18px; } table td, table th { padding: 3px 8px; }</style>
 
-## Break by hand: What your inputs should have found
+<div class="part">2 · Break by hand</div>
+
+## What your inputs should have found
 
 {{code:src/main/java/factorial/Recursive.java#fact}}
 
@@ -231,7 +250,7 @@ Their code stays hidden for now.
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 3 · Automation of tests
 ### How do we rerun tests after every change?
@@ -240,7 +259,11 @@ Their code stays hidden for now.
 
 ---
 
-## Automation of tests: From manual tests to test artifacts
+<style scoped>section pre code { font-size: 17px !important; }</style>
+
+<div class="part">3 · Automation of tests</div>
+
+## From manual tests to test artifacts
 
 {{code:src/test/java/factorial/FirstTest.java#FirstTest}}
 
@@ -249,7 +272,9 @@ Their code stays hidden for now.
 
 ---
 
-## Automation of tests: Asserts are helpers
+<div class="part">3 · Automation of tests</div>
+
+## Asserts are helpers
 
 {{code:src/test/java/factorial/RecursiveTest.java#minusOne}}
 
@@ -259,7 +284,9 @@ Their code stays hidden for now.
 
 ---
 
-## Automation of tests: Running tests is code
+<div class="part">3 · Automation of tests</div>
+
+## Running tests is code
 
 {{img:tests_vscode.png w:640}}
 
@@ -271,7 +298,7 @@ Their code stays hidden for now.
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 4 · Systematic test design
 ### Which inputs should we test?
@@ -280,7 +307,9 @@ Their code stays hidden for now.
 
 ---
 
-## Systematic test design: Partitions and boundaries
+<div class="part">4 · Systematic test design</div>
+
+## Partitions and boundaries
 
 > **Specification.** `fact(n)` returns $n! = 1 \cdot 2 \cdot \ldots \cdot n$ for $0 \le n \le 20$, with $0! = 1$.
 > For every other $n$, it throws an `IllegalArgumentException`.
@@ -310,7 +339,9 @@ This gives five tests, for −1, 0, 5, 20 and 21. The technique is standard text
 
 <style scoped>table { font-size: 19px; } table td, table th { padding: 4px 10px; } table td:nth-child(3), table th { white-space: nowrap; }</style>
 
-## Systematic test design: The catalog finds three bugs
+<div class="part">4 · Systematic test design</div>
+
+## The catalog finds three bugs
 
 We run the five tests on {{sut:Recursive}}:
 
@@ -320,7 +351,7 @@ We run the five tests on {{sut:Recursive}}:
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 5 · Coverage
 ### How much did we test?
@@ -331,7 +362,9 @@ We run the five tests on {{sut:Recursive}}:
 
 <style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } section pre code { font-size: 17px !important; }</style>
 
-## Coverage: The same catalog for {{sut:Table}}
+<div class="part">5 · Coverage</div>
+
+## The same catalog for {{sut:Table}}
 
 {{code:src/main/java/factorial/Table.java#fact}}
 
@@ -343,7 +376,9 @@ All five tests pass. **Is {{sut:Table}} correct?**
 
 ---
 
-## Coverage: The first input
+<div class="part">5 · Coverage</div>
+
+## The first input
 
 We run `Table.fact(5)` and mark every line that ran.
 
@@ -355,7 +390,9 @@ We run `Table.fact(5)` and mark every line that ran.
 
 ---
 
-## Coverage: The second input
+<div class="part">5 · Coverage</div>
+
+## The second input
 
 We add `Table.fact(-1)`.
 
@@ -365,7 +402,9 @@ The condition `n < 0 || n >= FACTORIALS.length` has four branches, because each 
 
 ---
 
-## Coverage: The third input
+<div class="part">5 · Coverage</div>
+
+## The third input
 
 We add `Table.fact(21)`. Now every line and every branch ran.
 
@@ -375,7 +414,9 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 
 ---
 
-## Coverage: The report of JaCoCo
+<div class="part">5 · Coverage</div>
+
+## The report of JaCoCo
 
 `./mvnw test` runs all tests and writes a coverage report to `target/site/jacoco/index.html`.
 
@@ -391,7 +432,7 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 6 · Generated inputs
 ### Let the machine pick the inputs
@@ -400,7 +441,9 @@ We add `Table.fact(21)`. Now every line and every branch ran.
 
 ---
 
-## Generated inputs: A loop over all inputs
+<div class="part">6 · Generated inputs</div>
+
+## A loop over all inputs
 
 A loop can run {{sut:Table}} on every input from 0 to 20. But what is the expected result?
 
@@ -408,7 +451,9 @@ A loop can run {{sut:Table}} on every input from 0 to 20. But what is the expect
 
 ---
 
-## Generated inputs: Our oracle
+<div class="part">6 · Generated inputs</div>
+
+## Our oracle
 
 {{code:src/test/java/factorial/Reference.java#fact}}
 
@@ -420,7 +465,9 @@ It is not always easy to find an oracle. Sometimes it is enough to check propert
 ---
 <style scoped>table { font-size: 17px; } table td, table th { padding: 2px 8px; } section pre code { font-size: 17px !important; }</style>
 
-## Generated inputs: Differential testing with a `for` loop
+<div class="part">6 · Generated inputs</div>
+
+## Differential testing with a `for` loop
 
 Differential testing runs two programs for the same specification on the same inputs and compares the results {{cite:journals/dtj/McKeeman98}}.
 
@@ -433,18 +480,9 @@ Differential testing runs two programs for the same specification on the same in
 
 ---
 
-## Generated inputs: A property needs no reference
+<div class="part">6 · Generated inputs</div>
 
-Some rules hold for every input, whatever the right value is. We assume that `fact` returns a value or throws an `IllegalArgumentException`, and nothing else:
-
-{{code:src/test/java/factorial/Fuzzer.java#property}}
-
-- A `StackOverflowError`, a `NullPointerException` or an `ArrayIndexOutOfBoundsException` always signals a bug.
-- The property cannot tell whether a value is right. For that, we still need the reference.
-
----
-
-## Generated inputs: Random inputs
+## Random inputs
 
 Our fuzzer draws random numbers and lets the property and the reference judge each answer:
 
@@ -457,7 +495,9 @@ Our fuzzer draws random numbers and lets the property and the reference judge ea
 
 ---
 
-## Generated inputs: Mutated inputs
+<div class="part">6 · Generated inputs</div>
+
+## Mutated inputs
 
 A second strategy takes an input from our tests and changes it a little:
 
@@ -469,7 +509,9 @@ Mutation stays close to the inputs of our tests. From 20 it reaches 17 and finds
 
 ---
 
-## Generated inputs: From hand-picked to generated inputs
+<div class="part">6 · Generated inputs</div>
+
+## From hand-picked to generated inputs
 
 | Strategy | It needs | It found |
 |---|---|---|
@@ -484,7 +526,7 @@ Every strategy also needs an oracle that judges the results: an expected value, 
 
 ---
 
-<!-- _class: lead -->
+<!-- _class: lead divider -->
 
 ## 7 · AI writes tests
 ### Inputs, implementations and test cases from AI
@@ -493,7 +535,9 @@ Every strategy also needs an oracle that judges the results: an expected value, 
 
 ---
 
-## AI writes tests: Who judges the result?
+<div class="part">7 · AI writes tests</div>
+
+## Who judges the result?
 
 | AI writes | Expected result from | Strength |
 |---|---|---|
@@ -508,7 +552,9 @@ The first row as a JUnit test: {{file:src/test/java/factorial/RecordsTheBugTest.
 
 ---
 
-## AI writes tests: What the studies report
+<div class="part">7 · AI writes tests</div>
+
+## What the studies report
 
 - **TestPilot** generated unit tests for 25 npm packages with 1,684 API functions. The median statement coverage was 70.2 % and the branch coverage 52.8 %, against 51.3 % and 25.6 % for the earlier tool Nessie {{cite:journals/tse/SchaferNET24}}.
 - **TestGen-LLM** ran at Meta on Instagram Reels and Stories. 75 % of its test cases built, 57 % passed reliably, and 25 % increased coverage. Engineers accepted 73 % of its recommendations {{cite:conf/sigsoft/AlshahwanCFGHHM24}}.

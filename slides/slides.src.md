@@ -295,8 +295,9 @@ Their code stays hidden for now.
 </div>
 <div>
 
-- The specification splits the inputs into three partitions. We test each partition with a value from its middle, for example 5.
-- Bugs often sit at the edges. We therefore test both sides of each boundary: −1 and 0, and 20 and 21.
+- The specification splits the inputs into three **partitions**.
+- We test each partition with a value from its **middle**, for example 5.
+- Bugs often sit at the **edges**. We therefore test both sides of each boundary: −1 and 0, and 20 and 21.
 
 </div>
 </div>

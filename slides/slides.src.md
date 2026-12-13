@@ -362,6 +362,19 @@ We run the five tests on {{sut:Recursive}}:
 
 ---
 
+<style scoped>section pre code { font-size: 17px !important; }</style>
+
+<div class="part">5 · Coverage</div>
+
+## A second implementation, {{sut:Table}}
+
+{{code:src/main/java/factorial/Table.java#FACTORIALS-fact}}
+
+- {{sut:Table}} looks up each result in a table of 21 precomputed values, one for each $n$ from 0 to 20.
+- It checks the range first, and throws an `IllegalArgumentException` for every other $n$.
+
+---
+
 <style scoped>table { font-size: 17px; } table td, table th { padding: 2px 10px; } section pre code { font-size: 17px !important; }</style>
 
 <div class="part">5 · Coverage</div>
@@ -370,7 +383,7 @@ We run the five tests on {{sut:Recursive}}:
 
 {{code:src/main/java/factorial/Table.java#fact}}
 
-{{sut:Table}} looks up each result in a table of 21 precomputed values. We run the same five tests on it:
+We run the same five tests on {{sut:Table}}:
 
 {{io:Table junit=TableTest; Our catalog | Partition; -1 | minusOne | $n < 0$, boundary; 0 | zero | $0 \le n \le 20$, boundary; 5 | five | $0 \le n \le 20$, middle; 20 | twenty | $0 \le n \le 20$, boundary; 21 | twentyOne | $n > 20$, boundary}}
 
